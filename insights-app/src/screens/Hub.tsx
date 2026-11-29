@@ -1,12 +1,11 @@
 import type { ImageRecord, Session } from '../types';
 import StepNav, { stepList } from '../components/StepNav';
 import { go } from '../router';
-import NumerologyCard from '../components/NumerologyCard';
 
 const STATE_TEXT = { done: 'הושלם', partial: 'בתהליך', todo: 'טרם התחיל' } as const;
 const STATE_BADGE = { done: 'ok', partial: 'warn', todo: '' } as const;
 
-export default function Hub({ session, images, update }: { session: Session; images: ImageRecord[]; update: (fn: (s: Session) => Session) => void }) {
+export default function Hub({ session, images }: { session: Session; images: ImageRecord[] }) {
   const steps = stepList(session, images);
   const QUEST_KEYS = ['ipip', 'riasec', 'comm'];
   const questDone = steps.filter((s) => QUEST_KEYS.includes(s.key)).every((s) => s.state === 'done');
@@ -44,8 +43,6 @@ export default function Hub({ session, images, update }: { session: Session; ima
           ))}
         </div>
       </div>
-
-      <NumerologyCard session={session} update={update} />
 
       <div className="card">
         <h2>תמונות (רשות)</h2>

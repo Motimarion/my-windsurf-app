@@ -28,14 +28,7 @@ import { hollandCode, hollandTies, scoreScales } from './scoring';
 import { PROVIDERS } from './providers';
 import { synthesize } from './synthesis';
 import { communicationStyle } from './communication';
-import { NUMBER_MEANINGS } from '../data/numerology';
 
-function numerologyNotes(n: Session['numerology']): Report['numerology'] {
-  const out: Report['numerology'] = [];
-  if (n?.lifePath && NUMBER_MEANINGS[n.lifePath]) out.push({ kind: 'lifePath', number: n.lifePath, text: NUMBER_MEANINGS[n.lifePath] });
-  if (n?.nameNumber && NUMBER_MEANINGS[n.nameNumber]) out.push({ kind: 'name', number: n.nameNumber, text: NUMBER_MEANINGS[n.nameNumber] });
-  return out;
-}
 import { COMM_ITEMS, COMM_ORDER } from '../data/communication';
 
 export interface ImageMeta {
@@ -337,7 +330,6 @@ export function buildReport(session: Session, images: ImageMeta[], now = Date.no
   const hasTraditions = channels.some((c) => c.traditions.length > 0);
 
   const claimSet = new Set<string>(['bf_instrument', 'bf_hebrew', 'riasec_model', 'riasec_items']);
-  if (session.numerology?.lifePath || session.numerology?.nameNumber) claimSet.add('numerology');
   if (Object.keys(session.comm ?? {}).length) {
     claimSet.add('comm_model');
     claimSet.add('comm_items');
@@ -361,8 +353,6 @@ export function buildReport(session: Session, images: ImageMeta[], now = Date.no
     hollandTie: hollandTies(riasec),
     // סגנון תקשורת: מהשאלון שלו בלבד. לא נקרא באף חישוב אחר ולא מושפע מתמונות.
     communication: communicationStyle(session.comm),
-    // נומרולוגיה: מסורת בלבד, מהמספרים שנשמרו. לא נקראת באף חישוב, לא בשילוב ולא בניסוי בארנום.
-    numerology: numerologyNotes(session.numerology),
     // הקשר בלבד: מועתק לדוח ולא נקרא באף חישוב.
     background: { ...(session.background ?? {}) },
     retiredObservations: retiredCount(session.observations),

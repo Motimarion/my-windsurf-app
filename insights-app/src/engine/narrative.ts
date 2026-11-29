@@ -41,14 +41,6 @@ export function toolsUsed(report: Report, session: Session): ToolRow[] {
       note: `נענו ${answered(COMM_ITEMS, session.comm ?? {})} מתוך ${COMM_ITEMS.length}`,
     });
   }
-  if (report.numerology.length) {
-    rows.push({
-      name: 'נומרולוגיה (מתאריך לידה ו/או שם)',
-      what: 'מספרים מחיבור ספרות וגימטריה. המסורת: נומרולוגיה',
-      claimIds: ['numerology'],
-      note: 'לא נכנס לציונים; נשמרו רק המספרים',
-    });
-  }
   const withImage = (pred: (c: ChannelId) => boolean) => report.channels.filter((c) => c.hasImage && pred(c.channel)).map((c) => c.channel);
   const palms = withImage((c) => c.startsWith('palm'));
   if (palms.length) {

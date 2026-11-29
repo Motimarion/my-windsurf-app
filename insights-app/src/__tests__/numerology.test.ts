@@ -6,6 +6,7 @@ import { buildReport } from '../engine/report';
 import { CHANNELS } from '../data/channels';
 import { claimById } from '../data/evidence';
 import { DEMO_OBSERVATIONS, demoAnswers } from '../demo/synthetic';
+import { EXERCISES, NUMEROLOGY_SAMPLE, feedback, numerologyExample } from '../engine/learning';
 import type { Session } from '../types';
 
 const okQ = { width: 1000, height: 1000, brightness: 200, contrast: 50, sharpness: 100, checks: [], overall: 'ok' as const };
@@ -43,36 +44,38 @@ describe('חישוב', () => {
   });
 });
 
-describe('בדוח: מסורת בלבד', () => {
-  const withNum = (over: Partial<Session> = {}) => session({ numerology: { lifePath: 7, nameNumber: 11, at: 1 }, ...over });
-
-  it('המספרים מופיעים עם טקסט המסורת, וטענת הראיות ברמה D', () => {
-    const r = buildReport(withNum(), images, 1);
-    expect(r.numerology.map((n) => `${n.kind}:${n.number}`)).toEqual(['lifePath:7', 'name:11']);
-    expect(r.claimsUsed).toContain('numerology');
-    expect(claimById('numerology')!.level).toBe('D');
-  });
-
-  it('לא משנה ציונים, סגנון תקשורת, שילוב או מסורות של התמונות', () => {
-    const a = buildReport(withNum(), images, 1);
-    const b = buildReport(session(), images, 1);
-    expect(a.bigFive).toEqual(b.bigFive);
-    expect(a.riasec).toEqual(b.riasec);
-    expect(a.communication).toEqual(b.communication);
-    expect(a.synthesis).toEqual(b.synthesis);
-    expect(a.channels).toEqual(b.channels);
-    expect(a.qa.filter((q) => q.status === 'fail')).toEqual([]);
-  });
-
-  it('בלי נומרולוגיה: אין סעיף ואין טענה', () => {
-    const r = buildReport(session(), images, 1);
-    expect(r.numerology).toEqual([]);
+describe('בלי פרטים אישיים: רק דוגמה סינתטית במצב הלמידה', () => {
+  it('לתהליך אין שדה נומרולוגיה, ולדוח אין סעיף נומרולוגיה', () => {
+    const s = session();
+    expect('numerology' in s).toBe(false);
+    const r = buildReport(s, images, 1);
+    expect('numerology' in r).toBe(false);
     expect(r.claimsUsed).not.toContain('numerology');
   });
 
-  it('מבנה הנתונים שנשמר כולל רק מספרים — אין בו שדה לתאריך או לשם', () => {
-    const s = withNum();
-    expect(Object.keys(s.numerology!).sort()).toEqual(['at', 'lifePath', 'nameNumber']);
-    expect(Object.values(s.numerology!).every((v) => typeof v === 'number')).toBe(true);
+  it('טענת הראיות קיימת ברמה D ומזכירה את אפקט בארנום', () => {
+    expect(claimById('numerology')!.level).toBe('D');
+    expect(claimById('numerology')!.statement).toContain('בארנום');
+  });
+
+  it('הדוגמה במצב הלמידה מחושבת מהפונקציות האמיתיות על פרטים מומצאים', () => {
+    const ex = numerologyExample();
+    expect(NUMEROLOGY_SAMPLE).toEqual({ date: '1985-03-15', dateText: '15.3.1985', name: 'דנה' });
+    expect(ex.lifePath.value).toBe(5);
+    expect(ex.lifePath.calc).toBe('1+9+8+5+0+3+1+5 = 32 → 5');
+    expect(ex.nameNumber.value).toBe(5);
+    expect(ex.nameNumber.calc).toContain('ד=4 + נ=50 + ה=5 = 59 → 14 → 5');
+    expect(ex.lifePath.text).toBe(NUMBER_MEANINGS[5]);
+  });
+
+  it('תרגיל הנומרולוגיה: משוב מנומק לכל אפשרות, והתשובה הנכונה היא "לכל מי שנולד באותו יום"', () => {
+    const ex = EXERCISES.find((e) => e.id === 'numerology')!;
+    expect(ex.correct).toBe('everyone');
+    for (const o of ex.options) {
+      const f = feedback(ex, o.id);
+      expect(f.correct).toBe(o.id === 'everyone');
+      expect(f.text.length).toBeGreaterThan(60);
+    }
+    expect(feedback(ex, 'everyone').text).toContain('בארנום');
   });
 });

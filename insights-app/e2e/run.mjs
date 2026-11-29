@@ -299,28 +299,7 @@ try {
     if (await nextBtn.count()) await nextBtn.click();
   }
   check('communication questionnaire completed', await page.getByText('16 מתוך 16 נענו').isVisible());
-  // נומרולוגיה: תאריך ושם משמשים לחישוב בלבד — רק המספרים נשמרים
-  await page.goto(`${BASE}#/s/${sid}`);
-  await page.getByRole('heading', { name: 'נומרולוגיה (רשות)' }).waitFor();
-  await page.locator('input[type=date]').fill('1985-03-15');
-  await page.getByPlaceholder('למשל: דנה').fill('דנה');
-  await page.getByRole('button', { name: 'חישוב ושמירת המספרים בלבד' }).click();
-  await page.getByText('נשמר: מספר שביל חיים 5 · מספר שם 5').waitFor();
-  check('numerology computed (life path 5, name 5)', true);
-  await page.waitForTimeout(300);
-  const storedSession = await page.evaluate(
-    (id) =>
-      new Promise((res) => {
-        const r = indexedDB.open('insights-report-db');
-        r.onsuccess = () => {
-          const q = r.result.transaction('sessions').objectStore('sessions').get(id);
-          q.onsuccess = () => res(JSON.stringify(q.result));
-        };
-      }),
-    sid,
-  );
-  check('numerology: birth date and name are NOT stored, only the numbers',
-    !storedSession.includes('1985') && !storedSession.includes('דנה') && storedSession.includes('"lifePath":5'));
+  check('no birth date or name is asked anywhere in the session flow', (await page.locator('input[type=date]').count()) === 0);
   await page.goto(`${BASE}#/s/${sid}/analyze`);
   await page.getByRole('button', { name: 'לצפייה בדוח ←' }).waitFor({ timeout: 10000 });
   const qa2 = await page.locator('.notice').first().textContent();
@@ -331,8 +310,7 @@ try {
   check('real report has traditions for handwriting (channel + integration)', (await page.getByText('בגרפולוגיה נטען שכתב גדול').count()) === 2);
   check('report shows communication style from the questionnaire', await page.getByText('ממצאים: סגנון תקשורת (תומך, מקדם, מנתח, משימתי)').isVisible() &&
     (await page.getByRole('img', { name: /תרשים סגנון תקשורת/ }).count()) === 1);
-  check('report shows numerology as tradition with level D', await page.getByText('נומרולוגיה: מה נטען במסורת').isVisible() &&
-    await page.getByText(/מספר שביל חיים 5:/).isVisible());
+  check('report has no numerology section (learning mode only)', (await page.getByText('נומרולוגיה: מה נטען במסורת').count()) === 0);
   check('communication style marked as not for hiring', await page.getByText(/אינו מתאים לגיוס, להשמה או להערכת עובדים/).isVisible());
   check('real report not flagged as demo', (await page.getByText('נתונים סינתטיים').count()) === 0);
 
@@ -391,6 +369,12 @@ try {
     await ex2.getByRole('radio', { name: 'תחנת קוד, מתשובות השאלון' }).click();
     await ex2.getByRole('button', { name: 'בדיקה' }).click();
     check('learn: "who computes the score" feedback', (await ex2.getByRole('status').textContent()).includes('בתחנת קוד'));
+    check('learn: numerology demo on made-up details (life path 1+9+8+5+0+3+1+5 = 32 → 5)',
+      await p2.getByText('נומרולוגיה: דוגמה סינתטית').isVisible() && await p2.getByText('1+9+8+5+0+3+1+5 = 32 → 5').isVisible());
+    const exN = p2.locator('.card', { hasText: 'נומרולוגיה ואפקט בארנום' });
+    await exN.getByRole('radio', { name: /לכל מי שנולד באותו יום/ }).click();
+    await exN.getByRole('button', { name: 'בדיקה' }).click();
+    check('learn: numerology exercise explains the Barnum effect', (await exN.getByRole('status').textContent()).includes('בארנום'));
     await p2.screenshot({ path: `${OUT}/desktop-learn.png`, fullPage: true });
     await p2.getByRole('button', { name: '→ על המערכת' }).click();
     await p2.getByRole('button', { name: 'למצב למידה ←' }).click();
