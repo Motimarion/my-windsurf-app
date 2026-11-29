@@ -126,6 +126,8 @@ export interface Session {
   consent: ConsentRecord | null;
   ipip: LikertAnswers;
   riasec: LikertAnswers;
+  /** שאלון סגנון תקשורת (16 פריטים). אופציונלי — תהליכים ישנים לא כוללים אותו. */
+  comm?: LikertAnswers;
   observations: Partial<Record<ChannelId, Observation[]>>;
   /** הרצות של תחנת המנוע (AI) דרך הגשר הידני. שדה אופציונלי — תהליכים ישנים לא כוללים אותו. */
   aiRuns?: AiRun[];
@@ -160,7 +162,7 @@ export interface Source {
 
 export interface ResearchClaim {
   id: string;
-  domain: 'palm' | 'handwriting' | 'drawing' | 'bigfive' | 'riasec' | 'integration';
+  domain: 'palm' | 'handwriting' | 'drawing' | 'bigfive' | 'riasec' | 'communication' | 'integration';
   statement: string;
   level: EvidenceLevel;
   sourceIds: string[];
@@ -272,6 +274,8 @@ export interface Report {
   hollandCode: string | null;
   /** שוויון בציונים שמשפיע על הסדר או על הבחירה בקוד — מוצג למשתמש. */
   hollandTie: boolean;
+  /** סגנון תקשורת מהשאלון בלבד (תומך/מקדם/מנתח/משימתי). null כשהשאלון לא הושלם. */
+  communication: import('./engine/communication').CommResult | null;
   /** שאלות הרקע שנענו, כהקשר בלבד. */
   background: Background;
   /** תצפיות ישנות של מאפיינים שהוסרו (כמו לחץ כתיבה), שנשארו באחסון ולא נכנסו לדוח. */

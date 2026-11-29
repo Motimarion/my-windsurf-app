@@ -1,6 +1,7 @@
 import type { ImageRecord, Session } from '../types';
 import { CHANNELS, activeObservations } from '../data/channels';
 import { MINI_IPIP, RIASEC_ITEMS } from '../data/questionnaires';
+import { COMM_ITEMS } from '../data/communication';
 import { progress } from '../engine/scoring';
 import { go, type Route } from '../router';
 
@@ -9,6 +10,7 @@ export type StepState = 'done' | 'partial' | 'todo';
 export function stepList(s: Session, images: ImageRecord[]) {
   const ip = progress(MINI_IPIP, s.ipip);
   const ri = progress(RIASEC_ITEMS, s.riasec);
+  const co = progress(COMM_ITEMS, s.comm ?? {});
   const qState = (p: { done: number; total: number }): StepState =>
     p.done === p.total ? 'done' : p.done > 0 ? 'partial' : 'todo';
   return [
@@ -20,6 +22,7 @@ export function stepList(s: Session, images: ImageRecord[]) {
     }),
     { key: 'ipip', label: 'אישיות', icon: '◐', state: qState(ip), route: { name: 'quest', id: s.id, which: 'ipip' } as Route },
     { key: 'riasec', label: 'תעסוקה', icon: '⬡', state: qState(ri), route: { name: 'quest', id: s.id, which: 'riasec' } as Route },
+    { key: 'comm', label: 'תקשורת', icon: '◇', state: qState(co), route: { name: 'quest', id: s.id, which: 'comm' } as Route },
     {
       key: 'analyze',
       label: 'ניתוח',

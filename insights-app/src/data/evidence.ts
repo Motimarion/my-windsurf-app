@@ -93,6 +93,12 @@ export const SOURCES: Source[] = [
     url: 'https://consensus.app/papers/details/w:66b781dc-2227-407c-884e-9ec53fefbe1e/',
   },
   {
+    id: 'merrill1981',
+    citation: 'Merrill, D. W., & Reid, R. H. (1981). Personal Styles & Effective Performance. Radnor, PA: Chilton. — מקור המודל, לא מחקר תיקוף.',
+    year: 1981,
+    verification: 'pending',
+  },
+  {
     id: 'koch1949',
     citation: 'Koch, K. (1949). Der Baumtest. Bern: Huber. (תרגום אנגלי: The Tree Test, 1952) — מקור מסורתי, לא מחקר תיקוף.',
     year: 1949,
@@ -183,7 +189,23 @@ export const CLAIMS: ResearchClaim[] = [
     level: 'D',
     sourceIds: [],
   },
+  {
+    id: 'comm_model',
+    domain: 'communication',
+    statement:
+      'סגנונות התקשורת (תומך, מקדם, מנתח, משימתי) באים ממודל הסגנונות החברתיים (Merrill & Reid, 1981), שנפוץ בהדרכה ארגונית. בגרסה זו לא אומת מחקר תיקוף עצמאי של המודל. הסגנון הוא שפה לשיחה על העדפות תקשורת, לא מדידה של אישיות ולא בסיס להחלטות.',
+    level: 'D',
+    sourceIds: ['merrill1981'],
+  },
+  {
+    id: 'comm_items',
+    domain: 'communication',
+    statement: 'פריטי שאלון התקשורת בגרסה זו הם פריטי הדגמה מקוריים שלא תוקפו (השאלון המסחרי של המודל מוגן בזכויות יוצרים).',
+    level: 'D',
+    sourceIds: [],
+  },
 ];
+
 
 export const LEVEL_LABELS: Record<EvidenceLevel, { short: string; long: string }> = {
   A: { short: 'ראיות מבוססות', long: 'ראיות עקביות ומשוכפלות (מטא־אנליזות / תיקוף פסיכומטרי)' },

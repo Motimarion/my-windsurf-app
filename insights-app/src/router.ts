@@ -8,7 +8,7 @@ export type Route =
   | { name: 'consent' }
   | { name: 'hub'; id: string }
   | { name: 'channel'; id: string; channel: ChannelId }
-  | { name: 'quest'; id: string; which: 'ipip' | 'riasec' }
+  | { name: 'quest'; id: string; which: 'ipip' | 'riasec' | 'comm' }
   | { name: 'analyze'; id: string }
   | { name: 'report'; id: string };
 
@@ -22,7 +22,7 @@ export function parse(hash: string): Route {
   if (p[0] === 's' && p[1]) {
     const id = p[1];
     if (p[2] === 'c' && CHANNEL_IDS.includes(p[3] as ChannelId)) return { name: 'channel', id, channel: p[3] as ChannelId };
-    if (p[2] === 'q' && (p[3] === 'ipip' || p[3] === 'riasec')) return { name: 'quest', id, which: p[3] };
+    if (p[2] === 'q' && (p[3] === 'ipip' || p[3] === 'riasec' || p[3] === 'comm')) return { name: 'quest', id, which: p[3] };
     if (p[2] === 'analyze') return { name: 'analyze', id };
     if (p[2] === 'report') return { name: 'report', id };
     return { name: 'hub', id };

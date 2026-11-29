@@ -4,6 +4,7 @@ import type { ImageRecord, Session } from '../types';
 import { buildReport } from '../engine/report';
 import { BIG_FIVE_DESCRIPTIONS, BIG_FIVE_NAMES, RIASEC_NAMES } from '../data/questionnaires';
 import { channelById } from '../data/channels';
+import CommStyleCard from '../components/CommStyleCard';
 import { BACKGROUND_NOTE, backgroundFor } from '../data/background';
 import { CLAIMS, claimById, sourceById } from '../data/evidence';
 import { RiasecRadar, ScoreBars } from '../components/charts';
@@ -192,6 +193,15 @@ export default function ReportView({
           <ClaimLine id="riasec_items" />
         </div>
 
+        <SectionTitle num="4א">ממצאים: סגנון תקשורת (תומך, מקדם, מנתח, משימתי)</SectionTitle>
+        <CommStyleCard result={report.communication} />
+        {report.communication && (
+          <div className="card flat small">
+            <ClaimLine id="comm_model" />
+            <ClaimLine id="comm_items" />
+          </div>
+        )}
+
         <SectionTitle num="5">ממצאים: תוצרי כף היד, הכתב והציורים</SectionTitle>
         <ProductsCard report={report} />
         {visual.length === 0 && <div className="card muted">לא הועלו תמונות בתהליך זה.</div>}
@@ -335,6 +345,10 @@ export default function ReportView({
             </li>
             <li>המדידות האוטומטיות (גודל, מיקום, מספר שורות) רגישות לזווית הצילום ולחיתוך הדף.</li>
             <li>פריטי ה־RIASEC כאן הם פריטי הדגמה שלא תוקפו. הנוסח העברי של Mini-IPIP הוא תרגום עבודה שלא תוקף.</li>
+            <li>
+              סגנון התקשורת מבוסס על מודל מעשי מתחום ההדרכה (Merrill & Reid, 1981) ועל פריטי הדגמה שלא תוקפו. הוא שפה לשיחה על
+              העדפות, לא מדידה של אישיות, ואינו מתאים לגיוס, להשמה או להערכת עובדים.
+            </li>
             <li>אין שום מסלול מתמונה לציון אישיות או לתחום עניין תעסוקתי. הציונים מחושבים בקוד מתשובות השאלונים בלבד.</li>
             <li>הדוח לא מנבא בריאות, לא מאבחן ולא קובע התאמה לעבודה, ללימודים או לטיפול.</li>
             <li>לחץ כתיבה לא מוסק מצילום: תמונה סטטית לא מראה אותו, וכהות הקו תלויה בעט, בנייר, בתאורה ובמצלמה.</li>

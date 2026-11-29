@@ -27,6 +27,8 @@ import { CLAIMS, SOURCES, claimById, sourceById } from '../data/evidence';
 import { hollandCode, hollandTies, scoreScales } from './scoring';
 import { PROVIDERS } from './providers';
 import { synthesize } from './synthesis';
+import { communicationStyle } from './communication';
+import { COMM_ITEMS, COMM_ORDER } from '../data/communication';
 
 export interface ImageMeta {
   channel: ChannelId;
@@ -210,12 +212,14 @@ export function runQA(report: Omit<Report, 'qa'>, session: Session): QACheck[] {
   //    ההפרדה המבנית מתמונות נבדקת בבדיקת יחידה ייעודית (ציונים זהים עם תמונות ובלעדיהן).
   const same =
     JSON.stringify(scoreScales(MINI_IPIP, session.ipip, BIG_FIVE_ORDER)) === JSON.stringify(report.bigFive) &&
-    JSON.stringify(scoreScales(RIASEC_ITEMS, session.riasec, RIASEC_ORDER)) === JSON.stringify(report.riasec);
+    JSON.stringify(scoreScales(RIASEC_ITEMS, session.riasec, RIASEC_ORDER)) === JSON.stringify(report.riasec) &&
+    JSON.stringify(report.communication ? scoreScales(COMM_ITEMS, session.comm ?? {}, COMM_ORDER) : null) ===
+      JSON.stringify(report.communication ? report.communication.axes : null);
   checks.push({
     id: 'scores-from-questionnaires',
     label: 'הציונים תואמים את התשובות השמורות',
     status: same ? 'ok' : 'fail',
-    detail: same ? 'חישוב חוזר של שני השאלונים זהה לדוח' : 'אי־התאמה בין התשובות לציונים',
+    detail: same ? 'חישוב חוזר של השאלונים זהה לדוח' : 'אי־התאמה בין התשובות לציונים',
   });
 
   // 5ב. טענה ברמת A חייבת לפחות מקור אחד שאומת.
@@ -325,6 +329,10 @@ export function buildReport(session: Session, images: ImageMeta[], now = Date.no
   const hasTraditions = channels.some((c) => c.traditions.length > 0);
 
   const claimSet = new Set<string>(['bf_instrument', 'bf_hebrew', 'riasec_model', 'riasec_items']);
+  if (Object.keys(session.comm ?? {}).length) {
+    claimSet.add('comm_model');
+    claimSet.add('comm_items');
+  }
   integration.forEach((n) => claimSet.add(n.claimId));
   channels.forEach((c) => c.traditions.forEach((t) => claimSet.add(t.claimId)));
   if (channels.some((c) => c.hasImage && c.channel.startsWith('palm'))) claimSet.add('palm_lines');
@@ -342,6 +350,8 @@ export function buildReport(session: Session, images: ImageMeta[], now = Date.no
     riasec,
     hollandCode: code,
     hollandTie: hollandTies(riasec),
+    // סגנון תקשורת: מהשאלון שלו בלבד. לא נקרא באף חישוב אחר ולא מושפע מתמונות.
+    communication: communicationStyle(session.comm),
     // הקשר בלבד: מועתק לדוח ולא נקרא באף חישוב.
     background: { ...(session.background ?? {}) },
     retiredObservations: retiredCount(session.observations),

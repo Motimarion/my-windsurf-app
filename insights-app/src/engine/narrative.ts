@@ -4,6 +4,7 @@ import type { BigFiveTrait, ChannelId, Report, RiasecType, Session } from '../ty
 import { BF_BAND_TEXT, BF_STRENGTH, RIASEC_TEXT } from '../data/reportText';
 import { BIG_FIVE_NAMES, MINI_IPIP, RIASEC_ITEMS, RIASEC_NAMES } from '../data/questionnaires';
 import { channelById } from '../data/channels';
+import { COMM_ITEMS } from '../data/communication';
 import { chanceAtLeast } from './synthesis';
 
 const answered = (items: { id: string }[], answers: Record<string, number>) => items.filter((i) => answers[i.id] !== undefined).length;
@@ -32,6 +33,14 @@ export function toolsUsed(report: Report, session: Session): ToolRow[] {
       note: `נענו ${answered(RIASEC_ITEMS, session.riasec)} מתוך ${RIASEC_ITEMS.length}`,
     },
   ];
+  if (Object.keys(session.comm ?? {}).length) {
+    rows.push({
+      name: 'שאלון סגנון תקשורת (16 פריטים)',
+      what: 'ארבעה סגנונות: תומך, מקדם, מנתח, משימתי (Merrill & Reid)',
+      claimIds: ['comm_model', 'comm_items'],
+      note: `נענו ${answered(COMM_ITEMS, session.comm ?? {})} מתוך ${COMM_ITEMS.length}`,
+    });
+  }
   const withImage = (pred: (c: ChannelId) => boolean) => report.channels.filter((c) => c.hasImage && pred(c.channel)).map((c) => c.channel);
   const palms = withImage((c) => c.startsWith('palm'));
   if (palms.length) {
