@@ -289,6 +289,16 @@ try {
     if (await nextBtn.count()) await nextBtn.click();
   }
   check('riasec completed', await page.getByText('30 מתוך 30 נענו').isVisible());
+  // שאלון התקשורת: 16 פריטים בשני עמודים. עונים "מתאר אותי מאוד" על פריטי ההובלה וההבעה → מקדם
+  await page.getByRole('button', { name: 'לשאלון התקשורת ←' }).click();
+  await page.getByRole('heading', { name: /סגנון תקשורת/ }).waitFor();
+  check('communication questionnaire shows its evidence note', await page.getByText(/Merrill & Reid, 1981/).isVisible());
+  for (let pg = 0; pg < 2; pg++) {
+    for (const g of await page.locator('.likert').all()) await g.locator('button').nth(4).click();
+    const nextBtn = page.getByRole('button', { name: 'הבא ←' });
+    if (await nextBtn.count()) await nextBtn.click();
+  }
+  check('communication questionnaire completed', await page.getByText('16 מתוך 16 נענו').isVisible());
   await page.getByRole('button', { name: 'לניתוח ←' }).click();
   await page.getByRole('button', { name: 'לצפייה בדוח ←' }).waitFor({ timeout: 10000 });
   const qa2 = await page.locator('.notice').first().textContent();
@@ -297,6 +307,9 @@ try {
   await page.getByText('משתתף בדיקה').first().waitFor();
   check('report marks AI values and the engine run', (await page.getByText('מודל AI (ChatGPT) · עבר בשער').count()) >= 1 && (await page.getByText(/תחנת המנוע: ChatGPT תיאר/).count()) === 1);
   check('real report has traditions for handwriting (channel + integration)', (await page.getByText('בגרפולוגיה נטען שכתב גדול').count()) === 2);
+  check('report shows communication style from the questionnaire', await page.getByText('ממצאים: סגנון תקשורת (תומך, מקדם, מנתח, משימתי)').isVisible() &&
+    (await page.getByRole('img', { name: /תרשים סגנון תקשורת/ }).count()) === 1);
+  check('communication style marked as not for hiring', await page.getByText(/אינו מתאים לגיוס, להשמה או להערכת עובדים/).isVisible());
   check('real report not flagged as demo', (await page.getByText('נתונים סינתטיים').count()) === 0);
 
   // מחיקה

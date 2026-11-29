@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { ImageRecord, Session } from '../types';
 import { IPIP_SCALE_LABELS, MINI_IPIP, RIASEC_ITEMS, RIASEC_SCALE_LABELS } from '../data/questionnaires';
+import { COMM_ITEMS, COMM_SCALE_LABELS } from '../data/communication';
+import type { EvidenceLevel } from '../types';
+import type { Route } from '../router';
 import { progress } from '../engine/scoring';
 import StepNav from '../components/StepNav';
 import { LevelBadge, Progress, radioKeys, rovingIndex } from '../components/ui';
@@ -8,17 +11,57 @@ import { go } from '../router';
 
 const PAGE = 10;
 
+export type QuestId = 'ipip' | 'riasec' | 'comm';
+
+/** הגדרת כל שאלון: פריטים, תוויות, הסבר, רמת ראיות ולאן ממשיכים. */
+const QUESTS: Record<
+  QuestId,
+  { items: { id: string; text: string }[]; labels: string[]; title: string; intro: string; level: EvidenceLevel; note: string; next: QuestId | null; nextText: string }
+> = {
+  ipip: {
+    items: MINI_IPIP,
+    labels: IPIP_SCALE_LABELS,
+    title: 'שאלון אישיות — Mini-IPIP',
+    intro: 'עד כמה כל משפט מתאר אותך באופן כללי — כפי שאת/ה היום, לא כפי שהיית רוצה להיות.',
+    level: 'A',
+    note: 'כלי מתוקף באנגלית; הנוסח העברי הוא תרגום עבודה שטרם תוקף.',
+    next: 'riasec',
+    nextText: 'לשאלון התעסוקתי ←',
+  },
+  riasec: {
+    items: RIASEC_ITEMS,
+    labels: RIASEC_SCALE_LABELS,
+    title: 'נטיות תעסוקתיות — RIASEC',
+    intro: 'עד כמה היית נהנה/ית לעסוק בכל פעילות — בלי להתחשב בהכשרה, בשכר או ביכולת.',
+    level: 'D',
+    note: 'מודל RIASEC מבוסס; פריטי שאלון זה הם פריטי הדגמה שטרם תוקפו.',
+    next: 'comm',
+    nextText: 'לשאלון התקשורת ←',
+  },
+  comm: {
+    items: COMM_ITEMS,
+    labels: COMM_SCALE_LABELS,
+    title: 'סגנון תקשורת — תומך, מקדם, מנתח, משימתי',
+    intro: 'עד כמה כל משפט מתאר איך את/ה מתקשר/ת בדרך כלל בעבודה או בלימודים. אין סגנון טוב או רע.',
+    level: 'D',
+    note: 'מודל מעשי מתחום ההדרכה (Merrill & Reid, 1981) שלא אומת כאן מחקרית; הפריטים הם פריטי הדגמה. הסגנון הוא שפה לשיחה, לא מדידה.',
+    next: null,
+    nextText: 'לניתוח ←',
+  },
+};
+
 interface Props {
   session: Session;
   images: ImageRecord[];
-  which: 'ipip' | 'riasec';
+  which: QuestId;
   update: (fn: (s: Session) => Session) => void;
 }
 
 export default function Quest({ session, images, which, update }: Props) {
-  const items = which === 'ipip' ? MINI_IPIP : RIASEC_ITEMS;
-  const labels = which === 'ipip' ? IPIP_SCALE_LABELS : RIASEC_SCALE_LABELS;
-  const answers = session[which];
+  const cfg = QUESTS[which];
+  const items = cfg.items;
+  const labels = cfg.labels;
+  const answers = session[which] ?? {};
   const firstOpen = items.findIndex((i) => answers[i.id] === undefined);
   const [page, setPage] = useState(() => (firstOpen < 0 ? 0 : Math.floor(firstOpen / PAGE)));
   const pages = Math.ceil(items.length / PAGE);
@@ -26,26 +69,18 @@ export default function Quest({ session, images, which, update }: Props) {
   const slice = items.slice(page * PAGE, page * PAGE + PAGE);
 
   function answer(id: string, v: number) {
-    update((s) => ({ ...s, [which]: { ...s[which], [id]: v } }));
+    update((s) => ({ ...s, [which]: { ...(s[which] ?? {}), [id]: v } }));
   }
 
   return (
     <>
       <StepNav session={session} images={images} active={which} />
       <div className="card">
-        <h1>{which === 'ipip' ? 'שאלון אישיות — Mini-IPIP' : 'נטיות תעסוקתיות — RIASEC'}</h1>
-        <p className="muted small">
-          {which === 'ipip'
-            ? 'עד כמה כל משפט מתאר אותך באופן כללי — כפי שאת/ה היום, לא כפי שהיית רוצה להיות.'
-            : 'עד כמה היית נהנה/ית לעסוק בכל פעילות — בלי להתחשב בהכשרה, בשכר או ביכולת.'}
-        </p>
+        <h1>{cfg.title}</h1>
+        <p className="muted small">{cfg.intro}</p>
         <div className="row small" style={{ marginBottom: 6 }}>
-          {which === 'ipip' ? <LevelBadge level="A" /> : <LevelBadge level="D" />}
-          <span className="muted">
-            {which === 'ipip'
-              ? 'כלי מתוקף באנגלית; הנוסח העברי הוא תרגום עבודה שטרם תוקף.'
-              : 'מודל RIASEC מבוסס; פריטי שאלון זה הם פריטי הדגמה שטרם תוקפו.'}
-          </span>
+          <LevelBadge level={cfg.level} />
+          <span className="muted">{cfg.note}</span>
         </div>
         <div className="row spread small" style={{ margin: '12px 0 6px' }}>
           <span>
@@ -94,10 +129,10 @@ export default function Quest({ session, images, which, update }: Props) {
             <button
               className="btn primary"
               onClick={() =>
-                go(which === 'ipip' ? { name: 'quest', id: session.id, which: 'riasec' } : { name: 'analyze', id: session.id })
+                go((cfg.next ? { name: 'quest', id: session.id, which: cfg.next } : { name: 'analyze', id: session.id }) as Route)
               }
             >
-              {which === 'ipip' ? 'לשאלון התעסוקתי ←' : 'לניתוח ←'}
+              {cfg.nextText}
             </button>
           )}
         </div>

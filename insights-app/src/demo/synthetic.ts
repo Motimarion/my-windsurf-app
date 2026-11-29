@@ -2,6 +2,7 @@
 // אין כאן שום מידע אישי ואין תלות במפתחות API.
 import type { Background, ChannelId, LikertAnswers, Observation, Session } from '../types';
 import { MINI_IPIP, RIASEC_ITEMS } from '../data/questionnaires';
+import { COMM_ITEMS } from '../data/communication';
 import { CONSENT_ITEMS, CONSENT_VERSION } from '../data/consent';
 
 /** מחולל פסאודו־אקראי דטרמיניסטי (mulberry32) — כדי שההדגמה תהיה ניתנת לשחזור. */
@@ -33,9 +34,17 @@ function answersFor(
   return out;
 }
 
+/** פרופיל תקשורת סינתטי: אסרטיביות והיענות מעט מעל האמצע (מקדם). */
+const COMM_PROFILE: Record<string, number> = { AS: 3.9, RS: 3.7 };
+
 export function demoAnswers(seed = 7) {
   const r = rng(seed);
   return { ipip: answersFor(MINI_IPIP, BF_PROFILE, r), riasec: answersFor(RIASEC_ITEMS, RI_PROFILE, r) };
+}
+
+/** תשובות סינתטיות לשאלון התקשורת. זרע נפרד, כדי שתשובות ההדגמה לשאלונים הקיימים לא ישתנו. */
+export function demoCommAnswers(seed = 11) {
+  return answersFor(COMM_ITEMS, COMM_PROFILE, rng(seed));
 }
 
 const demoObs = (pairs: [string, string][]): Observation[] =>
@@ -99,6 +108,7 @@ export function demoSession(id: string): Session {
     consent: { version: CONSENT_VERSION, acceptedAt: now, items: CONSENT_ITEMS.map((c) => c.id) },
     ipip,
     riasec,
+    comm: demoCommAnswers(),
     observations: structuredClone(DEMO_OBSERVATIONS),
     // שאלות רקע סינתטיות. מוצגות כהקשר בלבד ולא משנות דבר בחישוב.
     background: { ...DEMO_BACKGROUND },

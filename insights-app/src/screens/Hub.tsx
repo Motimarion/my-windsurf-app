@@ -7,9 +7,10 @@ const STATE_BADGE = { done: 'ok', partial: 'warn', todo: '' } as const;
 
 export default function Hub({ session, images }: { session: Session; images: ImageRecord[] }) {
   const steps = stepList(session, images);
-  const questDone = steps.filter((s) => s.key === 'ipip' || s.key === 'riasec').every((s) => s.state === 'done');
+  const QUEST_KEYS = ['ipip', 'riasec', 'comm'];
+  const questDone = steps.filter((s) => QUEST_KEYS.includes(s.key)).every((s) => s.state === 'done');
   const channels = steps.slice(0, 5);
-  const quests = steps.slice(5, 7);
+  const quests = steps.filter((s) => QUEST_KEYS.includes(s.key));
 
   return (
     <>
@@ -28,13 +29,13 @@ export default function Hub({ session, images }: { session: Session; images: Ima
 
       <div className="card">
         <h2>שאלונים</h2>
-        <p className="small muted">הציונים בדוח מחושבים משני השאלונים בלבד. ההתקדמות נשמרת אוטומטית.</p>
+        <p className="small muted">הציונים וסגנון התקשורת בדוח מחושבים מהשאלונים בלבד. ההתקדמות נשמרת אוטומטית.</p>
         <div className="grid grid-2">
           {quests.map((st) => (
             <button key={st.key} className="card flat" style={{ textAlign: 'start', cursor: 'pointer', margin: 0, font: 'inherit', color: 'inherit' }} onClick={() => go(st.route)}>
               <div className="row spread">
                 <strong>
-                  {st.icon} {st.key === 'ipip' ? 'שאלון אישיות — Mini-IPIP (20 פריטים)' : 'נטיות תעסוקתיות — RIASEC (30 פריטים)'}
+                  {st.icon} {({ ipip: 'שאלון אישיות — Mini-IPIP (20 פריטים)', riasec: 'נטיות תעסוקתיות — RIASEC (30 פריטים)', comm: 'סגנון תקשורת — 16 פריטים' } as Record<string, string>)[st.key]}
                 </strong>
                 <span className={`badge ${STATE_BADGE[st.state]}`}>{STATE_TEXT[st.state]}</span>
               </div>
