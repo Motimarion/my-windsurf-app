@@ -1,5 +1,6 @@
 // חלקי הדוח במבנה של דוח אבחון פסיכו־דידקטי ותעסוקתי.
 import type { Report, Session } from '../types';
+import { personalRows, subjectWord } from '../data/personal';
 import { claimById } from '../data/evidence';
 import { DEFAULT_REFERRAL, NOT_ASSESSED } from '../data/reportText';
 import {
@@ -26,8 +27,14 @@ export function ReportHeader({ report, session }: { report: Report; session: Ses
       </div>
       <table className="details" style={{ marginTop: 8 }}>
         <tbody>
+          {personalRows(session.personal, new Date(report.generatedAt)).map((r) => (
+            <tr key={r.label}>
+              <th>{r.label}</th>
+              <td>{r.value}</td>
+            </tr>
+          ))}
           <tr>
-            <th>כינוי הנבדק</th>
+            <th>כינוי התהליך</th>
             <td>{session.label}</td>
           </tr>
           <tr>
@@ -40,7 +47,7 @@ export function ReportHeader({ report, session }: { report: Report; session: Ses
           </tr>
           <tr>
             <th>הופק על ידי</th>
-            <td>הפקה אוטומטית. אף בודק לא פגש את הנבדק ולא חתם על הדוח.</td>
+            <td>הפקה אוטומטית. אף בודק לא פגש את {subjectWord(session.personal?.gender)} ולא חתם על הדוח.</td>
           </tr>
         </tbody>
       </table>

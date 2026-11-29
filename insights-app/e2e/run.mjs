@@ -299,7 +299,18 @@ try {
     if (await nextBtn.count()) await nextBtn.click();
   }
   check('communication questionnaire completed', await page.getByText('16 מתוך 16 נענו').isVisible());
-  check('no birth date or name is asked anywhere in the session flow', (await page.locator('input[type=date]').count()) === 0);
+  // פרטים אישיים (רשות): נשמרים במכשיר ומופיעים בדוח, אבל לא בבקשה למודל
+  await page.goto(`${BASE}#/s/${sid}`);
+  await page.getByRole('heading', { name: 'פרטים אישיים (רשות)' }).waitFor();
+  await page.getByLabel('שם מלא').fill('נועה בדיקה');
+  await page.locator('input[type=date]').fill('1990-05-20');
+  await page.getByLabel('עיסוק או תחום לימודים').fill('מורה למדעים');
+  await page.getByRole('radio', { name: 'נקבה' }).click();
+  await page.waitForTimeout(300);
+  await page.reload();
+  await page.getByRole('heading', { name: 'פרטים אישיים (רשות)' }).waitFor();
+  check('personal details persist after reload', (await page.getByLabel('שם מלא').inputValue()) === 'נועה בדיקה' &&
+    (await page.getByRole('radio', { name: 'נקבה' }).getAttribute('aria-checked')) === 'true');
   await page.goto(`${BASE}#/s/${sid}/analyze`);
   await page.getByRole('button', { name: 'לצפייה בדוח ←' }).waitFor({ timeout: 10000 });
   const qa2 = await page.locator('.notice').first().textContent();
@@ -310,6 +321,9 @@ try {
   check('real report has traditions for handwriting (channel + integration)', (await page.getByText('בגרפולוגיה נטען שכתב גדול').count()) === 2);
   check('report shows communication style from the questionnaire', await page.getByText('ממצאים: סגנון תקשורת (תומך, מקדם, מנתח, משימתי)').isVisible() &&
     (await page.getByRole('img', { name: /תרשים סגנון תקשורת/ }).count()) === 1);
+  check('report header shows the personal details and age', await page.getByRole('cell', { name: 'נועה בדיקה' }).isVisible() &&
+    await page.getByText(/20\.5\.1990 \(גיל \d+\)/).isVisible() && await page.getByRole('cell', { name: 'מורה למדעים' }).isVisible());
+  check('report wording follows the chosen gender (הנבדקת)', await page.getByText('אף בודק לא פגש את הנבדקת', { exact: false }).first().isVisible());
   check('report has no numerology section (learning mode only)', (await page.getByText('נומרולוגיה: מה נטען במסורת').count()) === 0);
   check('communication style marked as not for hiring', await page.getByText(/אינו מתאים לגיוס, להשמה או להערכת עובדים/).isVisible());
   check('real report not flagged as demo', (await page.getByText('נתונים סינתטיים').count()) === 0);

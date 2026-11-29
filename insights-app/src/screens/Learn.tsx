@@ -107,7 +107,7 @@ function NumerologyDemo() {
         <LevelBadge level={ex.claim.level} />
       </div>
       <p className="small muted">
-        המערכת לא מבקשת תאריך לידה או שם. כאן הפרטים מומצאים: <strong>{NUMEROLOGY_SAMPLE.dateText}</strong> ו־
+        הנומרולוגיה לא מחושבת על הפרטים האישיים שלך. כאן הפרטים מומצאים: <strong>{NUMEROLOGY_SAMPLE.dateText}</strong> ו־
         <strong>{NUMEROLOGY_SAMPLE.name}</strong>. החישוב הוא תחנת קוד: חיבור ספרות וגימטריה, בלי AI.
       </p>
       <dl className="learn-io">

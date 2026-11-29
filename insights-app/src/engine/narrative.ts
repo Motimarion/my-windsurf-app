@@ -5,6 +5,7 @@ import { BF_BAND_TEXT, BF_STRENGTH, RIASEC_TEXT } from '../data/reportText';
 import { BIG_FIVE_NAMES, MINI_IPIP, RIASEC_ITEMS, RIASEC_NAMES } from '../data/questionnaires';
 import { channelById } from '../data/channels';
 import { COMM_ITEMS } from '../data/communication';
+import { subjectWord } from '../data/personal';
 import { chanceAtLeast } from './synthesis';
 
 const answered = (items: { id: string }[], answers: Record<string, number>) => items.filter((i) => answers[i.id] !== undefined).length;
@@ -76,6 +77,7 @@ export function toolsUsed(report: Report, session: Session): ToolRow[] {
 
 /** "מהלך התהליך" — מה נעשה בפועל. אין בו התרשמות של בודק, כי אף בודק לא פגש את הנבדק. */
 export function processLines(report: Report, session: Session): string[] {
+  const subject = subjectWord(session.personal?.gender);
   const out: string[] = [];
   // \u2066…\u2069 מבודדים את מספר הגרסה כטקסט משמאל לימין, כדי שלא יתהפך בתוך משפט בעברית.
   if (session.consent) out.push(`הסכמה מדעת ניתנה ב־${fmt(session.consent.acceptedAt)} (טופס \u2066${session.consent.version}\u2069).`);
@@ -98,7 +100,7 @@ export function processLines(report: Report, session: Session): string[] {
       `מודל AI תיאר ${runs.length} תוצרים${autoN ? ` (${autoN === runs.length ? 'כולם נשלחו' : `${autoN} מהם נשלחו`} אוטומטית, אחרי שבדיקת האיכות עברה)` : ''}${compared ? `; הסכמה עם הסימון האנושי ב־${agree} מתוך ${compared} מאפיינים` : ''}.`,
     );
   } else out.push('לא נעשה שימוש במודל AI.');
-  out.push('לא התקיימה פגישה ולא נערכה תצפית התנהגותית. אף בודק לא פגש את הנבדק, ולכן אין בדוח התרשמות של בודק.');
+  out.push(`לא התקיימה פגישה ולא נערכה תצפית התנהגותית. אף בודק לא פגש את ${subject}, ולכן אין בדוח התרשמות של בודק.`);
   return out;
 }
 
