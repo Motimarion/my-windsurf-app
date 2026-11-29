@@ -162,7 +162,7 @@ export interface Source {
 
 export interface ResearchClaim {
   id: string;
-  domain: 'palm' | 'handwriting' | 'drawing' | 'bigfive' | 'riasec' | 'communication' | 'integration';
+  domain: 'palm' | 'handwriting' | 'drawing' | 'bigfive' | 'riasec' | 'communication' | 'numerology' | 'integration';
   statement: string;
   level: EvidenceLevel;
   sourceIds: string[];

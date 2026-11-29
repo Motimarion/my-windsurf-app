@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EXERCISES, LAMMA_COURSE_TITLE, LAMMA_COURSE_URL, LEARN_TITLE, buildWalkthrough, feedback, type Actor, type WalkStep } from '../engine/learning';
+import { EXERCISES, LAMMA_COURSE_TITLE, LAMMA_COURSE_URL, LEARN_TITLE, NUMEROLOGY_SAMPLE, buildWalkthrough, feedback, numerologyExample, type Actor, type WalkStep } from '../engine/learning';
+import { LevelBadge } from '../components/ui';
 import { go } from '../router';
 import { radioKeys, rovingIndex } from '../components/ui';
 
@@ -96,6 +97,54 @@ function ExerciseCard({ index }: { index: number }) {
   );
 }
 
+/** נומרולוגיה על פרטים מומצאים: איך מחשבים, מה המסורת אומרת, ולמה זה מרגיש אישי. */
+function NumerologyDemo() {
+  const ex = useMemo(() => numerologyExample(), []);
+  return (
+    <div className="card">
+      <div className="row spread">
+        <h2 style={{ margin: 0 }}>נומרולוגיה: דוגמה סינתטית</h2>
+        <LevelBadge level={ex.claim.level} />
+      </div>
+      <p className="small muted">
+        המערכת לא מבקשת תאריך לידה או שם. כאן הפרטים מומצאים: <strong>{NUMEROLOGY_SAMPLE.dateText}</strong> ו־
+        <strong>{NUMEROLOGY_SAMPLE.name}</strong>. החישוב הוא תחנת קוד: חיבור ספרות וגימטריה, בלי AI.
+      </p>
+      <dl className="learn-io">
+        <dt>שביל חיים</dt>
+        <dd>
+          <pre className="learn-output" dir="ltr">
+            {ex.lifePath.calc}
+          </pre>
+        </dd>
+        <dt>מספר שם</dt>
+        <dd>
+          <pre className="learn-output" dir="rtl">
+            {ex.nameNumber.calc}
+          </pre>
+        </dd>
+      </dl>
+      <div className="notice trad small">
+        <strong>
+          <span className="badge layer-tradition">פרשנות מסורתית, לא מדעית</span> מה נטען במסורת:
+        </strong>
+        <ul style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>
+          <li>
+            שביל חיים {ex.lifePath.value}: {ex.lifePath.text}
+          </li>
+          <li>
+            מספר שם {ex.nameNumber.value}: {ex.nameNumber.text}
+          </li>
+        </ul>
+      </div>
+      <p className="small" style={{ margin: '8px 0 0' }}>
+        <strong>למה זה חשוב:</strong> אותו מספר ואותו טקסט יוצאים לכל מי שנולד באותו יום. אם הטקסט מרגיש מדויק, זה אפקט
+        בַּרְנוּם. {ex.claim.statement}
+      </p>
+    </div>
+  );
+}
+
 export default function Learn() {
   const steps = useMemo(() => buildWalkthrough(), []);
   const [open, setOpen] = useState<Set<string>>(() => new Set([steps[0]?.id]));
@@ -163,8 +212,10 @@ export default function Learn() {
         </ol>
       </div>
 
+      <NumerologyDemo />
+
       <h2>תרגול</h2>
-      <p className="small muted">חמישה תרגילים קצרים. המשוב מסביר למה, ובתרגיל ה־JSON הוא מחושב מהשער עצמו.</p>
+      <p className="small muted">שישה תרגילים קצרים. המשוב מסביר למה, ובתרגיל ה־JSON הוא מחושב מהשער עצמו.</p>
       {EXERCISES.map((e, i) => (
         <ExerciseCard key={e.id} index={i} />
       ))}

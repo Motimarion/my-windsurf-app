@@ -11,6 +11,8 @@ import { scoreScales, hollandCode } from './scoring';
 import { BIG_FIVE_NAMES, BIG_FIVE_ORDER, MINI_IPIP, RIASEC_ITEMS, RIASEC_ORDER } from '../data/questionnaires';
 import { traditionsFor } from '../data/channels';
 import { claimById, LEVEL_LABELS } from '../data/evidence';
+import { lifePathNumber, nameNumber } from './numerology';
+import { GEMATRIA, NUMBER_MEANINGS } from '../data/numerology';
 import { DEMO_BACKGROUND, DEMO_OBSERVATIONS, demoAnswers } from '../demo/synthetic';
 import type { Observation, Session } from '../types';
 
@@ -245,6 +247,32 @@ export function buildWalkthrough(): WalkStep[] {
   ];
 }
 
+// ---------- נומרולוגיה: דוגמה סינתטית בלבד ----------
+// המערכת לא מבקשת תאריך לידה או שם. כאן הנומרולוגיה מודגמת על פרטים מומצאים, כדי להראות איך החישוב עובד
+// ולמה הטקסט מרגיש אישי למרות שהוא זהה לכל מי שנולד באותו יום.
+
+export const NUMEROLOGY_SAMPLE = { date: '1985-03-15', dateText: '15.3.1985', name: 'דנה' } as const;
+
+export function numerologyExample() {
+  const lp = lifePathNumber(NUMEROLOGY_SAMPLE.date)!;
+  const nn = nameNumber(NUMEROLOGY_SAMPLE.name)!;
+  const digits = NUMEROLOGY_SAMPLE.date.replace(/-/g, '').split('');
+  const letters = [...NUMEROLOGY_SAMPLE.name].map((ch) => `${ch}=${GEMATRIA[ch]}`);
+  return {
+    lifePath: {
+      value: lp.value,
+      calc: `${digits.join('+')} = ${lp.steps.join(' → ')}`,
+      text: NUMBER_MEANINGS[lp.value],
+    },
+    nameNumber: {
+      value: nn.value,
+      calc: `${letters.join(' + ')} = ${nn.steps.join(' → ')}`,
+      text: NUMBER_MEANINGS[nn.value],
+    },
+    claim: claimById('numerology')!,
+  };
+}
+
 // ---------- תרגול ----------
 
 export interface ExerciseOption {
@@ -314,6 +342,17 @@ export const EXERCISES: Exercise[] = [
     correct: 'desc',
   },
   {
+    id: 'numerology',
+    title: 'נומרולוגיה ואפקט בארנום',
+    question: 'בדוגמה, "מספר שביל החיים" של מי שנולד ב־15.3.1985 הוא 5. למי עוד המסורת תגיד אותו דבר בדיוק?',
+    options: [
+      { id: 'only', text: 'רק לאדם הזה — זה מספר אישי' },
+      { id: 'everyone', text: 'לכל מי שנולד באותו יום, ולכל מי שסכום הספרות שלו יוצא 5' },
+      { id: 'name', text: 'תלוי גם בשם, ולכן לאף אחד אחר' },
+    ],
+    correct: 'everyone',
+  },
+  {
     id: 'pressure',
     title: 'מה אפשר לראות בצילום',
     question: 'מודל כתב: "לחץ הכתיבה חזק". מה השער עושה?',
@@ -365,6 +404,13 @@ export function feedback(ex: Exercise, choice: string): { correct: boolean; text
         text: correct
           ? 'נכון. הסכמה מראה שהתיאור עקבי, לא שהוא נכון: מודלים עלולים לטעות באותו כיוון (אותה תאורה, נתוני אימון דומים), ואין בהסכמה לבדה הסבר למקור טעות כזו. כדי לדעת אם הוא נכון משווים לסימון אנושי. ובוודאי שאין בה דבר על משמעות הקו — הקשר בין קו הראש ליצירתיות לא נחקר (רמה D).'
           : 'לא. הסכמה בין מודלים בודקת רק את התיאור, וגם אותו רק כעקביות — מודלים יכולים לטעות יחד. גם אם כולם מסכימים שהקו מעוקל, זה לא הופך את המסורת לתקפה (רמה D).',
+      };
+    case 'numerology':
+      return {
+        correct,
+        text: correct
+          ? 'נכון. המספר הוא חיבור ספרות, ולכן הוא זהה לכל מי שנולד באותו יום — ולכל תאריך אחר שסכומו יוצא 5. אם הטקסט ("סקרנות, חופש, אהבת שינויים") בכל זאת מרגיש אישי, זה אפקט בארנום: ניסוח כללי שמתאים כמעט לכל אחד. לנומרולוגיה אין תמיכה מחקרית (רמה D).'
+          : 'לא. שביל החיים נגזר רק מתאריך הלידה, בחיבור ספרות. כל מי שנולד באותו יום — ועוד תאריכים רבים אחרים — מקבל בדיוק את אותו מספר ואותו טקסט. מספר השם הוא חישוב נפרד, ולא משנה את שביל החיים.',
       };
     case 'pressure':
       return {

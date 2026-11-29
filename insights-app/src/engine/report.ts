@@ -28,6 +28,7 @@ import { hollandCode, hollandTies, scoreScales } from './scoring';
 import { PROVIDERS } from './providers';
 import { synthesize } from './synthesis';
 import { communicationStyle } from './communication';
+
 import { COMM_ITEMS, COMM_ORDER } from '../data/communication';
 
 export interface ImageMeta {
