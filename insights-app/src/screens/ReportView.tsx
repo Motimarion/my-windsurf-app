@@ -202,6 +202,34 @@ export default function ReportView({
           </div>
         )}
 
+        {report.numerology.length > 0 && (
+          <>
+            <SectionTitle num="4ב">נומרולוגיה: מה נטען במסורת</SectionTitle>
+            <div className="card">
+              <div className="notice trad">
+                <div className="row spread" style={{ marginBottom: 6 }}>
+                  <strong className="small">
+                    <span className="badge layer-tradition">פרשנות מסורתית, לא מדעית</span> מה נטען במסורת — לא ממצא על האדם
+                  </strong>
+                  <LevelBadge level={claimById('numerology')!.level} />
+                </div>
+                <ul className="small" style={{ margin: 0, paddingInlineStart: 18 }}>
+                  {report.numerology.map((n) => (
+                    <li key={n.kind}>
+                      <strong>{n.kind === 'lifePath' ? `מספר שביל חיים ${n.number}` : `מספר שם ${n.number}`}:</strong> {n.text}
+                    </li>
+                  ))}
+                </ul>
+                <ClaimLine id="numerology" />
+              </div>
+              <p className="tiny muted" style={{ margin: '8px 0 0' }}>
+                המספר הוא תוצאה של חיבור ספרות (או ערכי אותיות) — חישוב שנותן אותה תוצאה לכל מי שנולד באותו יום. אם הטקסט
+                מרגיש מתאים, זה אפקט בַּרְנוּם: ניסוחים כלליים שמתאימים כמעט לכל אחד. תאריך הלידה והשם לא נשמרו.
+              </p>
+            </div>
+          </>
+        )}
+
         <SectionTitle num="5">ממצאים: תוצרי כף היד, הכתב והציורים</SectionTitle>
         <ProductsCard report={report} />
         {visual.length === 0 && <div className="card muted">לא הועלו תמונות בתהליך זה.</div>}

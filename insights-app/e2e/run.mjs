@@ -299,7 +299,29 @@ try {
     if (await nextBtn.count()) await nextBtn.click();
   }
   check('communication questionnaire completed', await page.getByText('16 מתוך 16 נענו').isVisible());
-  await page.getByRole('button', { name: 'לניתוח ←' }).click();
+  // נומרולוגיה: תאריך ושם משמשים לחישוב בלבד — רק המספרים נשמרים
+  await page.goto(`${BASE}#/s/${sid}`);
+  await page.getByRole('heading', { name: 'נומרולוגיה (רשות)' }).waitFor();
+  await page.locator('input[type=date]').fill('1985-03-15');
+  await page.getByPlaceholder('למשל: דנה').fill('דנה');
+  await page.getByRole('button', { name: 'חישוב ושמירת המספרים בלבד' }).click();
+  await page.getByText('נשמר: מספר שביל חיים 5 · מספר שם 5').waitFor();
+  check('numerology computed (life path 5, name 5)', true);
+  await page.waitForTimeout(300);
+  const storedSession = await page.evaluate(
+    (id) =>
+      new Promise((res) => {
+        const r = indexedDB.open('insights-report-db');
+        r.onsuccess = () => {
+          const q = r.result.transaction('sessions').objectStore('sessions').get(id);
+          q.onsuccess = () => res(JSON.stringify(q.result));
+        };
+      }),
+    sid,
+  );
+  check('numerology: birth date and name are NOT stored, only the numbers',
+    !storedSession.includes('1985') && !storedSession.includes('דנה') && storedSession.includes('"lifePath":5'));
+  await page.goto(`${BASE}#/s/${sid}/analyze`);
   await page.getByRole('button', { name: 'לצפייה בדוח ←' }).waitFor({ timeout: 10000 });
   const qa2 = await page.locator('.notice').first().textContent();
   check('real flow with adopted AI values: zero QA failures', /0 כשלים/.test(qa2 || ''), qa2?.trim());
@@ -309,6 +331,8 @@ try {
   check('real report has traditions for handwriting (channel + integration)', (await page.getByText('בגרפולוגיה נטען שכתב גדול').count()) === 2);
   check('report shows communication style from the questionnaire', await page.getByText('ממצאים: סגנון תקשורת (תומך, מקדם, מנתח, משימתי)').isVisible() &&
     (await page.getByRole('img', { name: /תרשים סגנון תקשורת/ }).count()) === 1);
+  check('report shows numerology as tradition with level D', await page.getByText('נומרולוגיה: מה נטען במסורת').isVisible() &&
+    await page.getByText(/מספר שביל חיים 5:/).isVisible());
   check('communication style marked as not for hiring', await page.getByText(/אינו מתאים לגיוס, להשמה או להערכת עובדים/).isVisible());
   check('real report not flagged as demo', (await page.getByText('נתונים סינתטיים').count()) === 0);
 

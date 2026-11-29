@@ -138,6 +138,10 @@ export interface Session {
   reflections?: Partial<Record<ChannelId, string>>;
   /** שאלות רקע (רשות). הקשר בלבד — לא לאבחון ולא לציונים. אופציונלי. */
   background?: Background;
+  /**
+   * נומרולוגיה (רשות): רק המספרים נשמרים. תאריך הלידה והשם משמשים לחישוב אחד ולא נשמרים בשום מקום.
+   */
+  numerology?: { lifePath?: number; nameNumber?: number; at: number };
 }
 
 // ---------- שכבה ב׳ — מאגר מחקר ----------
@@ -162,7 +166,7 @@ export interface Source {
 
 export interface ResearchClaim {
   id: string;
-  domain: 'palm' | 'handwriting' | 'drawing' | 'bigfive' | 'riasec' | 'communication' | 'integration';
+  domain: 'palm' | 'handwriting' | 'drawing' | 'bigfive' | 'riasec' | 'communication' | 'numerology' | 'integration';
   statement: string;
   level: EvidenceLevel;
   sourceIds: string[];
@@ -276,6 +280,8 @@ export interface Report {
   hollandTie: boolean;
   /** סגנון תקשורת מהשאלון בלבד (תומך/מקדם/מנתח/משימתי). null כשהשאלון לא הושלם. */
   communication: import('./engine/communication').CommResult | null;
+  /** נומרולוגיה: המספרים שנשמרו ומה המסורת טוענת עליהם. מסורת בלבד; לא משפיעה על דבר. */
+  numerology: { kind: 'lifePath' | 'name'; number: number; text: string }[];
   /** שאלות הרקע שנענו, כהקשר בלבד. */
   background: Background;
   /** תצפיות ישנות של מאפיינים שהוסרו (כמו לחץ כתיבה), שנשארו באחסון ולא נכנסו לדוח. */
