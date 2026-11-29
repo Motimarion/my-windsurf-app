@@ -37,7 +37,7 @@ function SessionScreens({ id, toast }: { id: string; toast: (m: string) => void 
     case 'report':
       return <ReportView session={session} images={images} toast={toast} update={update} />;
     default:
-      return <Hub session={session} images={images} />;
+      return <Hub session={session} images={images} update={update} />;
   }
 }
 

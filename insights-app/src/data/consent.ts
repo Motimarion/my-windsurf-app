@@ -1,4 +1,4 @@
-export const CONSENT_VERSION = '2026-11-v3';
+export const CONSENT_VERSION = '2026-11-v4';
 
 export const CONSENT_ITEMS = [
   { id: 'adult', text: 'אני בן/בת 18 ומעלה ומשתתף/ת מרצוני.' },
@@ -17,6 +17,10 @@ export const CONSENT_ITEMS = [
   {
     id: 'local-data',
     text: 'הבנתי שהנתונים נשמרים במכשיר זה בלבד, ושאני יכול/ה למחוק אותם בכל רגע.',
+  },
+  {
+    id: 'personal-details',
+    text: 'הבנתי שאם אמסור פרטים אישיים (שם, תאריך לידה, מגדר, עיסוק), הם יישמרו במכשיר הזה בלבד, יופיעו בדוח ובקובץ ה־PDF, ולא יישלחו למודל AI. מסירתם היא רשות.',
   },
   {
     id: 'ai-optional',

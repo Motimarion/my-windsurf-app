@@ -78,6 +78,15 @@ export interface Background {
   drawingExperience?: 'כמעט אין' | 'מצייר/ת לפעמים' | 'מצייר/ת הרבה או למדתי ציור';
 }
 
+/** פרטים אישיים (רשות). נשמרים במכשיר ומופיעים בדוח; לא נשלחים למודל ולא נכנסים לשום חישוב. */
+export interface Personal {
+  fullName?: string;
+  /** YYYY-MM-DD */
+  birthDate?: string;
+  gender?: 'זכר' | 'נקבה' | 'אחר / מעדיף/ה לא לציין';
+  occupation?: string;
+}
+
 export type DrawingTime = 'עד 2 דקות' | '2–5 דקות' | 'יותר מ־5 דקות';
 
 /**
@@ -138,6 +147,8 @@ export interface Session {
   reflections?: Partial<Record<ChannelId, string>>;
   /** שאלות רקע (רשות). הקשר בלבד — לא לאבחון ולא לציונים. אופציונלי. */
   background?: Background;
+  /** פרטים אישיים (רשות): שם, תאריך לידה, מגדר, עיסוק. אופציונלי. */
+  personal?: Personal;
 }
 
 // ---------- שכבה ב׳ — מאגר מחקר ----------
