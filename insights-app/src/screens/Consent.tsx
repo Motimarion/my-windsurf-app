@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CONSENT_ITEMS, CONSENT_VERSION } from '../data/consent';
 import { saveSession, uid } from '../storage/db';
 import { go } from '../router';
+import { requestPersistentStorage } from '../storage/progress';
 import type { Session } from '../types';
 
 export default function Consent() {
@@ -11,6 +12,7 @@ export default function Consent() {
   const all = CONSENT_ITEMS.every((c) => checked[c.id]);
 
   async function start() {
+    void requestPersistentStorage();
     const id = uid();
     const now = Date.now();
     const s: Session = {

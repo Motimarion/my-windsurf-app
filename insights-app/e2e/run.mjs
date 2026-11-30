@@ -135,7 +135,7 @@ try {
   check('PDF downloaded', pdfBuf.slice(0, 5).toString() === '%PDF-' && pdfBuf.length > 50000, `${(pdfBuf.length / 1024).toFixed(0)}KB, ${pages} pages`);
 
   // ---------- 2. תרחיש משתמש אמיתי ----------
-  await page.goto(BASE);
+  await page.goto(BASE + '#/');
   await page.getByRole('button', { name: 'התחלת תהליך חדש' }).click();
   const startBtn = page.getByRole('button', { name: 'אני מסכים/ה — התחלה' });
   check('consent required before start', await startBtn.isDisabled());
@@ -394,10 +394,21 @@ try {
     await p2.getByRole('button', { name: 'למצב למידה ←' }).click();
     check('about ↔ learn linked both ways', p2.url().endsWith('#/learn'));
 
-    await p2.goto(BASE);
+    await p2.goto(BASE + '#/');
     await p2.getByRole('button', { name: 'הדגמה עם נתונים סינתטיים' }).click();
     await p2.waitForURL(/#\/s\/[a-z0-9]+$/);
     const did = p2.url().split('/s/')[1];
+    await p2.goto(`${BASE}#/s/${did}/c/handwriting`);
+    await p2.getByText('שאלות רקע (רשות)').waitFor();
+    // פתיחה חוזרת מהקישור הראשי (בלי כתובת מסך) → חוזרים אוטומטית למסך שבו עצרנו
+    await p2.waitForTimeout(200);
+    await p2.goto(BASE);
+    await p2.waitForURL(new RegExp(`#/s/${did}/c/handwriting$`), { timeout: 5000 });
+    check('reopening the main link returns to where you stopped', true);
+    await p2.getByText('שאלות רקע (רשות)').waitFor();
+    await p2.goto(BASE + '#/');
+    await p2.getByRole('button', { name: 'התחלת תהליך חדש' }).waitFor();
+    check('the home screen is still reachable on purpose (#/ does not redirect)', p2.url().endsWith('#/'));
     await p2.goto(`${BASE}#/s/${did}/c/handwriting`);
     await p2.getByText('שאלות רקע (רשות)').waitFor();
     check('handwriting: no pressure feature in the form', (await p2.getByText('לחץ העט').count()) === 0);

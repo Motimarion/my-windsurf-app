@@ -5,6 +5,7 @@ import { go } from '../router';
 import { ConfirmDelete, fmtDate } from '../components/ui';
 import { demoImages, demoSession } from '../demo/synthetic';
 import { ingestImage, mergeComputed } from '../engine/ingest';
+import { clearLastLocation, loadLastLocation, requestPersistentStorage } from '../storage/progress';
 
 export default function Home({ toast }: { toast: (m: string) => void }) {
   const [sessions, setSessions] = useState<Session[] | null>(null);
@@ -18,6 +19,7 @@ export default function Home({ toast }: { toast: (m: string) => void }) {
 
   async function startDemo() {
     setBusy(true);
+    void requestPersistentStorage();
     try {
       const id = uid();
       let s = demoSession(id);
@@ -39,6 +41,8 @@ export default function Home({ toast }: { toast: (m: string) => void }) {
     if (!confirm) return;
     if (confirm.id) await deleteSession(confirm.id);
     else await deleteAll();
+    // תהליך שנמחק לא יכול להיות "המקום שבו עצרת"
+    if (!confirm.id || confirm.id === loadLastLocation()?.sessionId) clearLastLocation();
     setConfirm(null);
     toast('הנתונים נמחקו מהמכשיר');
     load();

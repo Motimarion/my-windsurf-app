@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { go, useRoute } from './router';
+import { go, href, useRoute } from './router';
+import { clearLastLocation, isFreshOpen, loadLastLocation, saveLastLocation } from './storage/progress';
+import { getSession } from './storage/db';
 import { useSession } from './useSession';
 import Home from './screens/Home';
 import Consent from './screens/Consent';
@@ -52,6 +54,30 @@ export default function App() {
   }, [msg]);
 
   const sessionId = 'id' in route ? route.id : null;
+
+  // "איפה עצרתי": כל מעבר מסך בתוך תהליך או במצב הלמידה נשמר.
+  useEffect(() => {
+    saveLastLocation(href(route));
+  }, [route]);
+
+  // פתיחה חוזרת: אם האפליקציה נפתחה במסך הבית (בלי כתובת מסך), עוברים אוטומטית למקום שבו עצרת.
+  // רק פעם אחת, בפתיחה — לחיצה על "מסך הבית" אחר כך לא מחזירה אוטומטית.
+  useEffect(() => {
+    if (!isFreshOpen(window.location.hash)) return;
+    const last = loadLastLocation();
+    if (!last) return;
+    if (!last.sessionId) {
+      window.location.replace(last.hash);
+      return;
+    }
+    getSession(last.sessionId)
+      .then((s) => {
+        // התהליך נמחק בינתיים — אין לאן לחזור
+        if (!s) return clearLastLocation();
+        if (isFreshOpen(window.location.hash)) window.location.replace(last.hash);
+      })
+      .catch(() => undefined);
+  }, []);
 
   return (
     <>
