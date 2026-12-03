@@ -169,7 +169,7 @@ export default function Channel({ session, images, channel, update, reloadImages
               <div className="row" style={{ justifyContent: 'center' }}>
                 <label className="btn primary file-btn">
                   {busy ? 'מנתח…' : 'צילום במצלמה'}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" disabled={busy} onChange={(e) => onFile(e.currentTarget)} />
+                  <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy} onChange={(e) => onFile(e.currentTarget)} />
                 </label>
                 <label className="btn file-btn">
                   העלאת קובץ
