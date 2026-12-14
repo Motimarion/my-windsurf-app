@@ -4,6 +4,7 @@ import type { ImageRecord, Session } from '../types';
 import { buildReport } from '../engine/report';
 import { BIG_FIVE_DESCRIPTIONS, BIG_FIVE_NAMES, RIASEC_NAMES } from '../data/questionnaires';
 import { channelById } from '../data/channels';
+import { palmReading, PALM_READING_LABEL } from '../engine/palmReading';
 import CommStyleCard from '../components/CommStyleCard';
 import { BACKGROUND_NOTE, backgroundFor } from '../data/background';
 import { CLAIMS, claimById, sourceById } from '../data/evidence';
@@ -281,13 +282,45 @@ export default function ReportView({
                     </strong>
                     <LevelBadge level={claimById(ch.traditions[0].claimId)!.level} />
                   </div>
-                  <ul className="small" style={{ margin: 0, paddingInlineStart: 18 }}>
-                    {ch.traditions.map((t) => (
-                      <li key={t.id}>
-                        {t.text} <span className="tiny muted">({t.tradition})</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {def.kind === 'palm' ? (
+                    (() => {
+                      // כף היד: אפיון קצר לפי המסורת, והפירוט המלא מקופל.
+                      const r = palmReading(ch.observations);
+                      return (
+                        <>
+                          <p className="small" style={{ margin: '0 0 4px' }}>
+                            <span className="badge warn">{PALM_READING_LABEL}</span>
+                          </p>
+                          {r.element && (
+                            <p className="small" style={{ margin: '4px 0' }}>
+                              <strong>{r.element.name}.</strong> {r.element.text}.
+                            </p>
+                          )}
+                          {r.lines.map((l) => (
+                            <p className="small" key={l.title} style={{ margin: '4px 0' }}>
+                              {l.text}
+                            </p>
+                          ))}
+                          <details className="small">
+                            <summary>כל הטענות המסורתיות ({ch.traditions.length})</summary>
+                            <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+                              {ch.traditions.map((t) => (
+                                <li key={t.id}>{t.text}</li>
+                              ))}
+                            </ul>
+                          </details>
+                        </>
+                      );
+                    })()
+                  ) : (
+                    <ul className="small" style={{ margin: 0, paddingInlineStart: 18 }}>
+                      {ch.traditions.map((t) => (
+                        <li key={t.id}>
+                          {t.text} <span className="tiny muted">({t.tradition})</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <ClaimLine id={ch.traditions[0].claimId} />
                 </div>
               )}

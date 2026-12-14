@@ -73,7 +73,7 @@ describe('השוואה לשאלון', () => {
 
   it('אגרגציה מכל הערוצים: כף יד, כתב וציורים נפגשים באותו נושא', () => {
     const ch = [
-      { channel: 'palmRight' as const, traditions: [note('palmRight', 'palm.lifeLineArc=רחבה')] },
+      { channel: 'palmRight' as const, traditions: [note('palmRight', 'palm.lifeArc=קשת רחבה אל מרכז הכף')] },
       { channel: 'handwriting' as const, traditions: [note('handwriting', 'hw.size=גדול')] },
       { channel: 'drawingTree' as const, traditions: [note('drawingTree', 'tree.crown=ענפים פתוחים'), note('drawingTree', 'drawing.placement=צד ימין')] },
     ];

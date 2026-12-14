@@ -6,6 +6,7 @@
 //
 // במונחי הקורס: הקוד מחליט על הסדר; המשתמש משמש כ"קוד שמעביר בין התחנות"; המנוע רק מתאר.
 import type { AiRun, BlockReason, ChannelId, CheckStatus, ModelConfidence, Observation, Session } from '../types';
+import { PALM_DEFINITIONS } from '../data/palm';
 import { BLOCK_REASONS, RETIRED_FEATURES, UNDETERMINED, activeObservations, channelById, isAllowedValue, normalizeValue } from '../data/channels';
 
 /** ההנחיה הסמויה של תחנה ③. זהה למה שמתועד ב־docs/PROMPTS.md (נבדק בבדיקת יחידה). */
@@ -31,7 +32,8 @@ export const engineFeatures = (channel: ChannelId) => channelById(channel).featu
 export function buildUserMessage(channel: ChannelId): string {
   const def = channelById(channel);
   const lines = engineFeatures(channel).map((f) => `- ${f.id} (${f.label}): ${[...f.options, UNDETERMINED].join(' | ')}`);
-  return `ערוץ: ${def.title}\nמאפיינים וערכים מותרים:\n${lines.join('\n')}`;
+  const defs = def.kind === 'palm' ? `\n${PALM_DEFINITIONS}` : '';
+  return `ערוץ: ${def.title}\nמאפיינים וערכים מותרים:\n${lines.join('\n')}${defs}`;
 }
 
 /** הבקשה המלאה להדבקה בצ׳אט: ההנחיה הסמויה ואחריה הודעת המשתמש. */
@@ -210,6 +212,9 @@ export function adoptionBlock(s: Session, channel: ChannelId, quality: CheckStat
  */
 export function adoptAi(s: Session, channel: ChannelId, aiObs: Observation[], quality: CheckStatus | undefined): Session {
   if (adoptionBlock(s, channel, quality)) return s;
+  // מדידה אמינה מנקודות היד (צורת הכף, אורך האצבעות, מורה מול קמיצה) קובעת, והמודל לא דורס אותה.
+  const measuredIds = new Set((s.observations[channel] ?? []).filter((o) => o.source === 'computed').map((o) => o.featureId));
+  aiObs = aiObs.filter((o) => !measuredIds.has(o.featureId));
   const ids = new Set(aiObs.map((o) => o.featureId));
   const kept = (s.observations[channel] ?? []).filter((o) => !ids.has(o.featureId));
   const runs = (s.aiRuns ?? []).map((r) => (r.channel === channel ? { ...r, adopted: true } : r));

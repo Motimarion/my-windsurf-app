@@ -1,4 +1,5 @@
 import type { BlockReason, ChannelId, Observation, TraditionNote } from '../types';
+import { PALM_FEATURE_DEFS, PALM_READINGS, palmId, palmLabel, palmTraditionText } from './palm';
 
 export interface FeatureDef {
   id: string;
@@ -6,6 +7,10 @@ export interface FeatureDef {
   options: string[];
   /** מאפיין שמחושב אוטומטית מהפיקסלים (ולא מסומן ידנית). */
   computed?: boolean;
+  /** נמדד בקוד מנקודות היד כשהמדידה אמינה, ואפשר לתקן ידנית (כף היד בלבד). */
+  measured?: boolean;
+  /** כותרת קבוצה שמוצגת לפני המאפיין (כף היד בלבד). */
+  group?: string;
 }
 
 export interface ChannelDef {
@@ -34,6 +39,10 @@ export const BLOCK_REASONS: BlockReason[] = ['תאורה', 'טשטוש', 'הסת
  */
 export const RETIRED_FEATURES: Record<string, string> = {
   'hw.pressure': 'לחץ כתיבה לא ניתן להסקה מצילום סטטי: כהות הקו תלויה בעט, בנייר, בתאורה ובמצלמה. המאפיין הוסר ב־25.11.2026.',
+  'palm.lineClarity': 'ערוץ כף היד הוחלף ב־14.12.2026 ברשימת 28 המאפיינים של אפליקציית כף היד. בהירות הקווים נבדקת עכשיו בבדיקת האיכות ובמצלמה.',
+  'palm.heartLineEnd': 'ערוץ כף היד הוחלף ב־14.12.2026 ברשימת 28 המאפיינים של אפליקציית כף היד. המאפיין המקביל: "קו הלב: איפה מסתיים".',
+  'palm.headLineShape': 'ערוץ כף היד הוחלף ב־14.12.2026 ברשימת 28 המאפיינים של אפליקציית כף היד. המאפיין המקביל: "קו הראש: כיוון".',
+  'palm.lifeLineArc': 'ערוץ כף היד הוחלף ב־14.12.2026 ברשימת 28 המאפיינים של אפליקציית כף היד. המאפיין המקביל: "קו החיים: הקשת".',
 };
 
 /** ערך חוקי למאפיין: מהרשימה הסגורה, או "לא ניתן לקבוע" במאפיין שאינו מחושב. */
@@ -54,22 +63,20 @@ export function activeObservations(list: Observation[] | undefined): Observation
 export const retiredCount = (all: Partial<Record<ChannelId, Observation[]>>) =>
   Object.values(all).reduce((n, list) => n + (list ?? []).filter((o) => o.featureId in RETIRED_FEATURES).length, 0);
 
-const PALM_FEATURES: FeatureDef[] = [
-  { id: 'palm.lineClarity', label: 'בהירות הקווים הראשיים בתמונה', options: ['ברורים', 'בינוניים', 'חלשים'] },
-  {
-    id: 'palm.heartLineEnd',
-    label: 'נקודת הסיום של הקו העליון (״קו הלב״)',
-    options: ['מתחת לאצבע המורה', 'בין המורה לאמה', 'מתחת לאמה'],
-  },
-  { id: 'palm.headLineShape', label: 'צורת הקו האמצעי (״קו הראש״)', options: ['ישר', 'מעוקל'] },
-  { id: 'palm.lifeLineArc', label: 'קשת הקו המקיף את בסיס האגודל (״קו החיים״)', options: ['רחבה', 'צרה'] },
-];
+/** 28 המאפיינים של אפליקציית כף היד (data/palm.ts), באותה רשימה סגורה. */
+const PALM_FEATURES: FeatureDef[] = PALM_FEATURE_DEFS.map((f) => ({
+  id: palmId(f.key),
+  label: f.label,
+  options: Object.values(f.options),
+  ...(f.measured ? { measured: true } : {}),
+  ...(f.group ? { group: f.group } : {}),
+}));
 
 const PALM_INSTRUCTIONS = [
-  'צלמו באור יום רך או בתאורה אחידה, בלי פלאש ישיר.',
-  'כף היד פתוחה ושטוחה, האצבעות צמודות קלות, על רקע חלק ובהיר.',
-  'המצלמה מקבילה לכף היד, במרחק של כ־25–30 ס״מ — כל כף היד בתוך המסגרת.',
-  'ודאו שהקווים נראים בבירור בתמונה לפני ההעלאה.',
+  'הדרך הקלה: "סריקה חיה". המצלמה בודקת שהיד במסגרת וחדה ומצלמת לבד. אם בדיקה לא עוברת, היא מצלמת בכל זאת אחרי כמה שניות.',
+  'כף פתוחה ושטוחה מול המצלמה, אצבעות צמודות, אור יום רך מהצד, בלי פלאש.',
+  'כל כף היד ושורש כף היד בתוך התמונה, על רקע חלק.',
+  'גם צילום לא מושלם מתקבל. מה שלא נראה מסומן "לא ניתן לקבוע".',
 ];
 
 const DRAWING_COMPUTED: FeatureDef[] = [
@@ -196,13 +203,9 @@ const KOCH = 'מבחן העץ (Koch, 1949)';
 const HTP = 'בית־עץ־אדם (Buck, 1948) / ציור דמות (Machover, 1949)';
 
 export const TRADITIONS: TraditionNote[] = [
-  T('palm', 'palm.heartLineEnd', 'בין המורה לאמה', PALM, 'במסורת נטען שסיום ״קו הלב״ בין המורה לאמה מבטא איזון בין רגש לשיקול דעת.', 'palm_lines'),
-  T('palm', 'palm.heartLineEnd', 'מתחת לאצבע המורה', PALM, 'במסורת נטען שסיום ״קו הלב״ מתחת לאצבע המורה מבטא אידיאליזם ברגש.', 'palm_lines'),
-  T('palm', 'palm.heartLineEnd', 'מתחת לאמה', PALM, 'במסורת נטען שסיום ״קו הלב״ מתחת לאמה מבטא גישה מעשית ליחסים.', 'palm_lines'),
-  T('palm', 'palm.headLineShape', 'מעוקל', PALM, 'במסורת נטען ש״קו ראש״ מעוקל מבטא דמיון ויצירתיות.', 'palm_lines'),
-  T('palm', 'palm.headLineShape', 'ישר', PALM, 'במסורת נטען ש״קו ראש״ ישר מבטא חשיבה מעשית ושיטתית.', 'palm_lines'),
-  T('palm', 'palm.lifeLineArc', 'רחבה', PALM, 'במסורת נטען שקשת רחבה של ״קו החיים״ מבטאת חיוניות. (גם במסורת עצמה — אין קשר לאורך החיים.)', 'palm_lines'),
-  T('palm', 'palm.lifeLineArc', 'צרה', PALM, 'במסורת נטען שקשת צרה של ״קו החיים״ מבטאת זהירות ושמירת אנרגיה.', 'palm_lines'),
+  ...PALM_READINGS.map(([key, value, subject, trait]) =>
+    T('palm', palmId(key), palmLabel(key, value), PALM, palmTraditionText(subject, trait), 'palm_lines'),
+  ),
 
   T('handwriting', 'hw.slant', 'קדימה (בכיוון הכתיבה)', GRAPH, 'בגרפולוגיה נטען שנטייה קדימה מבטאת פנייה לזולת והבעה רגשית.', 'hw_personality'),
   T('handwriting', 'hw.slant', 'זקופה', GRAPH, 'בגרפולוגיה נטען שכתב זקוף מבטא שליטה עצמית ואיפוק.', 'hw_personality'),

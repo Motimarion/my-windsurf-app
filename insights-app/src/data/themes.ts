@@ -4,6 +4,7 @@
 // מכף היד, מכתב היד ומהציורים, אחרי שתורגמו לנושא ולכיוון. התרגום הוא שלנו, לצורך השוואה בלבד:
 // הוא לא חלק מהמסורת ולא ממצא מחקרי. טענה שאין לה מקבילה ברורה בשאלון נשארת בנושא "אחר".
 import type { BigFiveTrait, Direction, RiasecType, ThemeId } from '../types';
+import { PALM_READINGS, palmId, palmLabel } from './palm';
 
 export interface ThemeDef {
   id: ThemeId;
@@ -36,14 +37,8 @@ const M = (theme: ThemeId, dir: Direction) => ({ theme, dir });
  * בדיקת יחידה מוודאת שלכל טענה יש שורה כאן.
  */
 export const TRADITION_THEME: Record<string, { theme: ThemeId; dir: Direction }> = {
-  // כירומנטיה
-  'palm.heartLineEnd=בין המורה לאמה': M('stability', 1), // איזון בין רגש לשיקול דעת
-  'palm.heartLineEnd=מתחת לאצבע המורה': M('warmth', 1), // אידיאליזם ברגש
-  'palm.heartLineEnd=מתחת לאמה': M('other', 0), // גישה מעשית ליחסים: בלי כיוון ברור בשאלון
-  'palm.headLineShape=מעוקל': M('imagination', 1), // דמיון ויצירתיות
-  'palm.headLineShape=ישר': M('order', 1), // חשיבה מעשית ושיטתית
-  'palm.lifeLineArc=רחבה': M('extraversion', 1), // חיוניות
-  'palm.lifeLineArc=צרה': M('extraversion', -1), // זהירות ושמירת אנרגיה
+  // כירומנטיה: מתוך הטבלה של אפליקציית כף היד (data/palm.ts)
+  ...Object.fromEntries(PALM_READINGS.map(([k, v, , , theme, dir]) => [`${palmId(k)}=${palmLabel(k, v)}`, M(theme, dir)])),
 
   // גרפולוגיה
   'hw.slant=קדימה (בכיוון הכתיבה)': M('extraversion', 1), // פנייה לזולת והבעה רגשית

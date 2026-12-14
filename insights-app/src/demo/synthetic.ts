@@ -55,16 +55,20 @@ const demoObs = (pairs: [string, string][]): Observation[] =>
 
 export const DEMO_OBSERVATIONS: Partial<Record<ChannelId, Observation[]>> = {
   palmRight: demoObs([
-    ['palm.lineClarity', 'ברורים'],
-    ['palm.heartLineEnd', 'בין המורה לאמה'],
-    ['palm.headLineShape', 'מעוקל'],
-    ['palm.lifeLineArc', 'רחבה'],
+    ['palm.shape', 'מלבנית, ארוכה מרוחבה'],
+    ['palm.fingers', 'ארוכות ביחס לכף'],
+    ['palm.heartEnd', 'בין המורה לאמה'],
+    ['palm.headShape', 'יורד באלכסון לשורש היד'],
+    ['palm.lifeArc', 'קשת רחבה אל מרכז הכף'],
+    ['palm.fate', 'חלש או מקוטע'],
+    ['palm.venus', 'לא ניתן לקבוע'],
   ]),
   palmLeft: demoObs([
-    ['palm.lineClarity', 'בינוניים'],
-    ['palm.heartLineEnd', 'מתחת לאמה'],
-    ['palm.headLineShape', 'ישר'],
-    ['palm.lifeLineArc', 'לא ניתן לקבוע'],
+    ['palm.shape', 'מלבנית, ארוכה מרוחבה'],
+    ['palm.fingers', 'ארוכות ביחס לכף'],
+    ['palm.heartEnd', 'מתחת לאמה'],
+    ['palm.headShape', 'ישר, רוחבי'],
+    ['palm.lifeArc', 'לא ניתן לקבוע'],
   ]),
   handwriting: demoObs([
     ['hw.slant', 'קדימה (בכיוון הכתיבה)'],

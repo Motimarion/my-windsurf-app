@@ -67,7 +67,7 @@ describe('לחץ כתיבה הוסר מכל מקום', () => {
   });
 
   it('ערך ישן "לא ניתן לזהות" מתורגם ל"לא ניתן לקבוע"', () => {
-    const out = activeObservations([{ featureId: 'palm.lifeLineArc', value: 'לא ניתן לזהות', source: 'manual' }]);
+    const out = activeObservations([{ featureId: 'palm.lifeArc', value: 'לא ניתן לזהות', source: 'manual' }]);
     expect(out[0].value).toBe(UNDETERMINED);
   });
 });

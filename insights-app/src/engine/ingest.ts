@@ -1,5 +1,6 @@
 import type { ChannelId, ImageRecord, Observation, Session } from '../types';
 import { analyzeBlob, computedObservations } from './imageAnalysis';
+import { measureBlob, measuredObservations } from './handGeometry';
 import { putImage, uid } from '../storage/db';
 
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -15,8 +16,10 @@ export function validateFile(f: Blob): string | null {
 }
 
 /** ניתוח מקומי + שמירה. מחזיר את הרשומה ואת התצפיות המחושבות לעדכון התהליך. */
-export async function ingestImage(sessionId: string, channel: ChannelId, blob: Blob) {
+export async function ingestImage(sessionId: string, channel: ChannelId, blob: Blob, captureNote?: string) {
   const { quality, computed, clean } = await analyzeBlob(blob, channel);
+  // כף היד: מדידת צורת היד מנקודות היד, במכשיר. אם לא זוהתה יד או שהמודל לא נטען, ממשיכים בלי מדידה.
+  const hand = channel.startsWith('palm') ? await measureBlob(clean) : undefined;
   // נשמר רק העותק המקודד מחדש (ללא EXIF), לא הקובץ המקורי.
   const rec: ImageRecord = {
     id: uid(),
@@ -26,10 +29,13 @@ export async function ingestImage(sessionId: string, channel: ChannelId, blob: B
     mime: 'image/jpeg',
     quality,
     computed,
+    ...(hand !== undefined ? { hand } : {}),
+    ...(captureNote ? { captureNote } : {}),
     createdAt: Date.now(),
   };
   await putImage(rec);
-  return { rec, obs: computed ? computedObservations(channel, computed) : [] };
+  const obs = computed ? computedObservations(channel, computed) : measuredObservations(hand);
+  return { rec, obs };
 }
 
 /**

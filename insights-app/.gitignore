@@ -26,3 +26,4 @@ e2e/out
 
 # גרסת הצרכן
 dist-consumer
+public/mediapipe/

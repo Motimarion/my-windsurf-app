@@ -12,6 +12,9 @@ import { useAutoSettings } from '../engine/autoAi';
 import { deleteImage } from '../storage/db';
 import { go } from '../router';
 import AiBridge from '../components/AiBridge';
+import PalmCamera from '../components/PalmCamera';
+import { palmReading, PALM_READING_LABEL } from '../engine/palmReading';
+import { fromMeasure } from '../engine/handGeometry';
 
 interface Props {
   session: Session;
@@ -37,18 +40,26 @@ export default function Channel({ session, images, channel, update, reloadImages
   const valueOf = (fid: string) => obs.find((o) => o.featureId === fid);
   const retired = (session.observations[channel] ?? []).filter((o) => o.featureId in RETIRED_FEATURES);
   const [sample, setSample] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
+  const isPalm = def.kind === 'palm';
+  const reading = isPalm ? palmReading(obs) : null;
 
   async function onFile(input: HTMLInputElement) {
     const f = input.files?.[0];
     input.value = ''; // כדי שבחירה חוזרת של אותו קובץ תפעיל שוב את האירוע
+    if (f) await ingestFile(f);
+  }
+
+  /** קובץ מהמכשיר או צילום מהסריקה החיה. note = הצילום נלקח לפני שכל הבדיקות עברו. */
+  async function ingestFile(f: Blob, note?: string) {
     setErr(null);
-    if (!f || busy) return;
+    if (busy) return;
     const replacing = !!img;
     const v = validateFile(f);
     if (v) return setErr(v);
     setBusy(true);
     try {
-      const { obs: computed } = await ingestImage(session.id, channel, f);
+      const { obs: computed } = await ingestImage(session.id, channel, f, note);
       // קודם התמונה החדשה ורק אחר כך איפוס התוצאות, כדי שתחנת ה־AI לא תשלח שוב את התמונה הקודמת ברגע שבין שני העדכונים.
       await reloadImages();
       update((s) => clearAi(mergeComputed(s, channel, computed), channel));
@@ -150,7 +161,30 @@ export default function Channel({ session, images, channel, update, reloadImages
                   </li>
                 ))}
               </ul>
+              {img.captureNote && (
+                <div className="notice small" style={{ marginTop: 8 }}>
+                  {img.captureNote}
+                </div>
+              )}
+              {isPalm && img.hand && (
+                <p className="tiny muted" style={{ marginTop: 6 }}>
+                  מדידה מנקודות היד (במכשיר): יחס אורך־רוחב של הכף {img.hand.palmRatio.toFixed(2)} · אורך האמה ביחס לכף{' '}
+                  {img.hand.fingerRatio.toFixed(2)} · מורה חלקי קמיצה {img.hand.d2d4.toFixed(3)} · הטיה {Math.round(img.hand.tiltDeg)}°
+                  {img.hand.reliability === 'low' ? ' · היד מוטה, ולכן המדידה לא נכנסה לתצפיות' : ''}
+                  {img.hand.reliability === 'high' && fromMeasure(img.hand).borderline.length > 0 ? ' · חלק מהערכים קרובים לסף' : ''}
+                </p>
+              )}
+              {isPalm && img.hand === null && (
+                <p className="tiny muted" style={{ marginTop: 6 }}>
+                  המדידה לא זיהתה יד בצילום, ולכן צורת היד נקבעת לפי הסימון או לפי תחנת ה־AI.
+                </p>
+              )}
               <div className="row" style={{ marginTop: 8 }}>
+                {isPalm && (
+                  <button className="btn sm" disabled={busy} onClick={() => setLive(true)}>
+                    סריקה חיה
+                  </button>
+                )}
                 <label className="btn sm file-btn">
                   {busy ? 'מנתח…' : 'החלפת תמונה'}
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => onFile(e.currentTarget)} />
@@ -167,7 +201,12 @@ export default function Channel({ session, images, channel, update, reloadImages
               </p>
               <p className="small muted">טרם הועלתה תמונה</p>
               <div className="row" style={{ justifyContent: 'center' }}>
-                <label className="btn primary file-btn">
+                {isPalm && (
+                  <button className="btn primary" disabled={busy} onClick={() => setLive(true)}>
+                    סריקה חיה
+                  </button>
+                )}
+                <label className={`btn ${isPalm ? '' : 'primary'} file-btn`}>
                   {busy ? 'מנתח…' : 'צילום במצלמה'}
                   <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy} onChange={(e) => onFile(e.currentTarget)} />
                 </label>
@@ -185,6 +224,17 @@ export default function Channel({ session, images, channel, update, reloadImages
           )}
         </div>
       </div>
+
+      {live && (
+        <PalmCamera
+          hand={channel === 'palmRight' ? 'right' : 'left'}
+          onClose={() => setLive(false)}
+          onCapture={(blob, note) => {
+            setLive(false);
+            void ingestFile(blob, note);
+          }}
+        />
+      )}
 
       <div className="card">
         <h3>תצפיות — מה רואים בתמונה</h3>
@@ -207,9 +257,11 @@ export default function Channel({ session, images, channel, update, reloadImages
           const cur = valueOf(f.id);
           return (
             <div key={f.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
+              {f.group && <h4 style={{ margin: '8px 0 6px' }}>{f.group}</h4>}
               <div className="row spread small">
                 <strong>{f.label}</strong>
                 {f.computed && <span className="badge accent">חישוב אוטומטי</span>}
+                {!f.computed && cur?.source === 'computed' && <span className="badge accent">מדידה מנקודות היד</span>}
                 {cur?.source === 'demo' && <span className="badge warn">ערך הדגמה</span>}
                 {cur?.source === 'ai' && <span className="badge accent">מודל AI{cur.model ? ` · ${cur.model}` : ''}</span>}
                 {cur?.source === 'ai' && cur.confidence && (
@@ -270,6 +322,27 @@ export default function Channel({ session, images, channel, update, reloadImages
           );
         })}
       </div>
+
+      {reading && reading.used > 0 && (
+        <div className="card">
+          <h3>אפיון לפי המסורת</h3>
+          <span className="badge warn">{PALM_READING_LABEL}</span>
+          {reading.element && (
+            <p style={{ marginBottom: 4 }}>
+              <strong>{reading.element.name}.</strong> {reading.element.text}.
+            </p>
+          )}
+          {reading.lines.map((l) => (
+            <p key={l.title} style={{ margin: '4px 0' }}>
+              {l.text}
+            </p>
+          ))}
+          <p className="tiny muted">
+            כך קוראת את כף היד הזו הכירומנטיה המערבית הקלאסית ושיטת ארבעת היסודות. אין מחקר מבוקר שמראה שאפשר לדעת אישיות מכף היד,
+            ותיאור כללי מרגיש אישי כמעט לכל אחד. האפיון לא אומר דבר על בריאות, על העתיד או על התאמה לעבודה.
+          </p>
+        </div>
+      )}
 
       <BackgroundQuestions
         channel={channel}

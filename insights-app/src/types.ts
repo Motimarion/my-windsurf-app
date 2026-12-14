@@ -31,6 +31,16 @@ export interface ComputedFeatures {
   textLines?: number; // לכתב יד בלבד: מספר שורות משוער לפי פרופיל הקרנה
 }
 
+/** מדידת צורת היד מנקודות MediaPipe Hands (ערוצי כף היד בלבד). יחסים בלי יחידות. */
+export interface HandGeometry {
+  palmRatio: number; // אורך הכף חלקי רוחבה
+  fingerRatio: number; // אורך האמה חלקי אורך הכף
+  d2d4: number; // מורה חלקי קמיצה
+  thumbRatio: number; // אורך האגודל חלקי אורך הכף
+  tiltDeg: number; // הטיית היד מול המצלמה
+  reliability: 'high' | 'low';
+}
+
 export interface ImageRecord {
   id: string;
   sessionId: string;
@@ -39,6 +49,10 @@ export interface ImageRecord {
   mime: string;
   quality: QualityReport;
   computed?: ComputedFeatures;
+  /** ערוצי כף היד: מדידה מנקודות היד, אם זוהתה יד. */
+  hand?: HandGeometry | null;
+  /** ערוצי כף היד: הצילום נלקח לפני שכל בדיקות המצלמה עברו (צילום אוטומטי אחרי זמן קצוב או "צילום עכשיו"). */
+  captureNote?: string;
   createdAt: number;
 }
 
