@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useObjectUrls } from "../useObjectUrls";
-import type { ImageRecord, Session } from "../types";
+import type { ImageRecord, Report, Session } from "../types";
 import { buildReport } from "../engine/report";
 import {
   BIG_FIVE_DESCRIPTIONS,
@@ -19,6 +19,7 @@ import {
   personalityReading,
 } from "../engine/questionnaireReadings";
 import PortraitCard from "../components/PortraitCard";
+import { combinedSummary } from "../engine/combinedSummary";
 import CommStyleCard from "../components/CommStyleCard";
 import { BACKGROUND_NOTE, backgroundFor } from "../data/background";
 import { CLAIMS, claimById, sourceById } from "../data/evidence";
@@ -205,6 +206,7 @@ export default function ReportView({
               </div>
             ) : null,
           )}
+        {IS_AUDIENCE && <CombinedCard report={report} session={session} />}
         {!IS_AUDIENCE && (
           <>
             <LevelLegend claims={claimsUsed} />
@@ -592,6 +594,7 @@ export default function ReportView({
             <SectionTitle num="7">
               סיכום ואינטגרציה: כל המקורות יחד
             </SectionTitle>
+            <CombinedCard report={report} session={session} />
             <SummaryCard report={report} />
             <SynthesisView synthesis={report.synthesis} />
 
@@ -768,5 +771,17 @@ export default function ReportView({
         />
       )}
     </>
+  );
+}
+
+/** הסיכום המשולב: נכתב אחרי כל הדוחות, בלי מקורות. */
+function CombinedCard({ report, session }: { report: Report; session: Session }) {
+  const c = combinedSummary(report, session.personal);
+  if (!c.used) return null;
+  return (
+    <div className="card">
+      <h3 style={{ marginTop: 0 }}>סיכום משולב</h3>
+      <SectionsReadingView sections={c.sections} />
+    </div>
   );
 }

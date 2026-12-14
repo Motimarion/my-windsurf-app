@@ -99,6 +99,8 @@ export interface PalmReading {
   summary: string;
   /** כמה מאפיינים נכנסו לקריאה. */
   used: number;
+  /** התכונה לפי המסורת, לכל מאפיין שנקרא (לסיכום המשולב). */
+  traits: Record<string, string>;
 }
 
 /** מפתח הערך לפי התווית בעברית, או null כשלא נקבע. */
@@ -218,7 +220,7 @@ export function palmReading(obs: Observation[], hand?: Hand): PalmReading {
   if (fate === 'clear') summary.push('קו הגורל הברור נקרא כדרך שיש לה כיוון עקבי.');
   else if (fate === 'absent' || fate === 'faint') summary.push('קו הגורל העדין נקרא כמי שבונה את הדרך בעצמו, ולא מקבל אותה מוכנה.');
 
-  return { element, sections, summary: summary.join(' '), used };
+  return { element, sections, summary: summary.join(' '), used, traits: allTraits };
 }
 
 /** הקריאה כטקסט רציף (להעתקה ולדוח). */

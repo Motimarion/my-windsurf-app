@@ -57,13 +57,19 @@ function joinAlso(xs: string[]): string {
   return `${xs.slice(0, -1).join(', ')}, וגם ${xs[xs.length - 1]}`;
 }
 
-export function graphologyReading(obs: Observation[], background: Background = {}, textLines?: number): GraphologyReading {
+/** המשמעויות שנמצאו בכתב (לסיכום המשולב). */
+export function graphologyMeanings(obs: Observation[]): HwMeaning[] {
   const found: HwMeaning[] = [];
   for (const o of obs) {
     if (o.value === UNDETERMINED) continue;
     const m = HW_MEANINGS.find((x) => x.feature === o.featureId && x.value === o.value);
     if (m) found.push(m);
   }
+  return found;
+}
+
+export function graphologyReading(obs: Observation[], background: Background = {}, textLines?: number): GraphologyReading {
+  const found = graphologyMeanings(obs);
   const byFeature = (f: string) => found.find((m) => m.feature === f);
   const sections: HwSection[] = [];
   if (!found.length) return { sections, summary: '', used: 0 };

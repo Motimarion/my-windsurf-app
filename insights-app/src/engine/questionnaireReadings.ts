@@ -15,7 +15,7 @@ const fmt = (n: number) => n.toFixed(2);
 // ---------- אישיות ----------
 
 /** מה צפוי בהתנהגות, ונקודה אחת לתשומת לב, לכל ממד ורמה. */
-const BF_READING: Record<BigFiveTrait, Record<Band, { expect: string; caution: string }>> = {
+export const BF_READING: Record<BigFiveTrait, Record<Band, { expect: string; caution: string }>> = {
   E: {
     high: {
       expect: 'בעבודה ובלימודים צפויה הנאה ממשימות שכוללות אנשים, שיחה ועבודת צוות, והשתתפות פעילה בדיונים.',
@@ -161,7 +161,7 @@ export function personalityReading(scores: ScaleScore<BigFiveTrait>[]): { sectio
 
 // ---------- תחומי עניין ----------
 
-const RIASEC_READING: Record<RiasecType, { enjoy: string; env: string; hobbies: string; jobs: string }> = {
+export const RIASEC_READING: Record<RiasecType, { enjoy: string; env: string; hobbies: string; jobs: string }> = {
   R: {
     enjoy: 'עבודה עם הידיים, עם כלים, מכונות וחומרים, ותוצאה שאפשר לראות ולמשש.',
     env: 'סביבה מעשית, בשטח או בסדנה, עם משימות ברורות',
@@ -305,7 +305,7 @@ export function interestsReading(scores: ScaleScore<RiasecType>[]): { sections: 
 
 // ---------- סגנון תקשורת ----------
 
-const COMM_READING: Record<
+export const COMM_READING: Record<
   CommStyle,
   { conversation: string; meetings: string; conflict: string; decisions: string; writing: string; helps: string[]; watch: string[] }
 > = {

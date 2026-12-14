@@ -112,6 +112,16 @@ export function drawingReading(
   return { sections, summary, used: all.length };
 }
 
+/** התמות של שני הציורים יחד (לסיכום המשולב). */
+export function drawingThemes(input: { tree?: Observation[]; person?: Observation[] }): { base: string[]; attention: string[] } {
+  const all: DrawingMeaning[] = [];
+  for (const kind of ['tree', 'person'] as Kind[]) {
+    const obs = input[kind];
+    if (obs?.length) all.push(...found(kind, obs));
+  }
+  return { base: themes(all, 'base', 4).sums, attention: themes(all, 'attention', 3).sums };
+}
+
 /** הדוח כטקסט רציף. */
 export function drawingReadingText(r: DrawingReading): string {
   const out: string[] = [];
