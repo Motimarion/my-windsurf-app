@@ -12,7 +12,8 @@
     "e2e": "node e2e/run.mjs",
     "export:engine": "vite-node scripts/export-engine.ts",
     "build:consumer": "npm run copy:mediapipe && npm run export:engine && tsc -b && vite build --mode consumer --outDir dist-consumer",
-    "copy:mediapipe": "node scripts/copy-mediapipe.mjs"
+    "copy:mediapipe": "node scripts/copy-mediapipe.mjs",
+    "build:audience": "npm run copy:mediapipe && tsc -b && vite build --mode audience --outDir dist-audience"
   },
   "dependencies": {
     "@fontsource/heebo": "^5.1.0",

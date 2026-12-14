@@ -2,6 +2,7 @@ import type { ImageRecord, Session } from '../types';
 import StepNav, { stepList } from '../components/StepNav';
 import { go } from '../router';
 import PersonalDetailsCard from '../components/PersonalDetailsCard';
+import { IS_AUDIENCE } from '../edition';
 
 const STATE_TEXT = { done: 'הושלם', partial: 'בתהליך', todo: 'טרם התחיל' } as const;
 const STATE_BADGE = { done: 'ok', partial: 'warn', todo: '' } as const;
@@ -20,7 +21,7 @@ export default function Hub({ session, images, update }: { session: Session; ima
         <div>
           <h1 style={{ marginBottom: 0 }}>{session.label}</h1>
           {session.isDemo && <span className="badge warn">נתוני הדגמה סינתטיים</span>}
-          {session.isDemo && (
+          {session.isDemo && !IS_AUDIENCE && (
             <button className="btn ghost sm" onClick={() => go({ name: 'learn' })}>
               מה קורה בכל תחנה? מצב למידה ←
             </button>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EXERCISES, LAMMA_COURSE_TITLE, LAMMA_COURSE_URL, LEARN_TITLE, NUMEROLOGY_SAMPLE, buildWalkthrough, feedback, numerologyExample, type Actor, type WalkStep } from '../engine/learning';
+import { EXERCISES, LAMMA_COURSE_TITLE, LAMMA_COURSE_URL, LEARN_TITLE, NUMEROLOGY_SAMPLE, buildWalkthrough, buildPalmWalkthrough, feedback, numerologyExample, type Actor, type WalkStep } from '../engine/learning';
 import { LevelBadge } from '../components/ui';
 import { go } from '../router';
 import { radioKeys, rovingIndex } from '../components/ui';
@@ -145,10 +145,47 @@ function NumerologyDemo() {
   );
 }
 
-export default function Learn() {
-  const steps = useMemo(() => buildWalkthrough(), []);
+function Stations({ title, note, steps }: { title: string; note?: string; steps: WalkStep[] }) {
   const [open, setOpen] = useState<Set<string>>(() => new Set([steps[0]?.id]));
   const allOpen = open.size === steps.length;
+  return (
+    <div className="card">
+      <div className="row spread">
+        <h2 style={{ margin: 0 }}>{title}</h2>
+        <button className="btn sm" onClick={() => setOpen(allOpen ? new Set() : new Set(steps.map((s) => s.id)))}>
+          {allOpen ? 'לסגור הכול' : 'לפתוח הכול'}
+        </button>
+      </div>
+      {note && <p className="small muted">{note}</p>}
+      <p className="tiny muted">
+        <span className="badge actor-code">קוד</span> כללים קבועים שנותנים תמיד אותה תוצאה ·{' '}
+        <span className="badge actor-engine">AI</span> מודל שמחזיר תוצאה ·{' '}
+        <span className="badge actor-human">אדם</span> המשתמש או החוקר
+      </p>
+      <ol className="learn-steps">
+        {steps.map((s) => (
+          <StepCard
+            key={s.id}
+            step={s}
+            open={open.has(s.id)}
+            onToggle={() =>
+              setOpen((prev) => {
+                const n = new Set(prev);
+                if (n.has(s.id)) n.delete(s.id);
+                else n.add(s.id);
+                return n;
+              })
+            }
+          />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+export default function Learn() {
+  const steps = useMemo(() => buildWalkthrough(), []);
+  const palmSteps = useMemo(() => buildPalmWalkthrough(), []);
   useEffect(() => {
     const prev = document.title;
     document.title = `מצב למידה · ${LEARN_TITLE}`;
@@ -181,36 +218,12 @@ export default function Learn() {
         "מחשבות" של מודל — רק מה שנכנס, מה שיצא, ומה הקוד עשה ביניהם.
       </div>
 
-      <div className="card">
-        <div className="row spread">
-          <h2 style={{ margin: 0 }}>התחנות</h2>
-          <button className="btn sm" onClick={() => setOpen(allOpen ? new Set() : new Set(steps.map((s) => s.id)))}>
-            {allOpen ? 'לסגור הכול' : 'לפתוח הכול'}
-          </button>
-        </div>
-        <p className="tiny muted">
-          <span className="badge actor-code">קוד</span> כללים קבועים שנותנים תמיד אותה תוצאה ·{' '}
-          <span className="badge actor-engine">AI</span> מודל שמחזיר טקסט ·{' '}
-          <span className="badge actor-human">אדם</span> המשתמש או החוקר
-        </p>
-        <ol className="learn-steps">
-          {steps.map((s) => (
-            <StepCard
-              key={s.id}
-              step={s}
-              open={open.has(s.id)}
-              onToggle={() =>
-                setOpen((prev) => {
-                  const n = new Set(prev);
-                  if (n.has(s.id)) n.delete(s.id);
-                  else n.add(s.id);
-                  return n;
-                })
-              }
-            />
-          ))}
-        </ol>
-      </div>
+      <Stations title="התחנות: כתב יד ושאלונים" steps={steps} />
+      <Stations
+        title="התחנות: סריקת כף היד"
+        note="יד סינתטית (21 נקודות שנוצרו בקוד), שעוברת דרך אותו קוד שרץ בצילום אמיתי."
+        steps={palmSteps}
+      />
 
       <NumerologyDemo />
 

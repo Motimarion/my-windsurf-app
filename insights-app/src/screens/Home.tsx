@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Session } from '../types';
 import { deleteAll, deleteSession, listSessions, saveSession, uid } from '../storage/db';
 import { go } from '../router';
+import { IS_AUDIENCE } from '../edition';
 import { ConfirmDelete, fmtDate } from '../components/ui';
 import { demoImages, demoSession } from '../demo/synthetic';
 import { ingestImage, mergeComputed } from '../engine/ingest';
@@ -66,12 +67,16 @@ export default function Home({ toast }: { toast: (m: string) => void }) {
           <button className="btn primary" onClick={() => go({ name: 'consent' })}>
             התחלת תהליך חדש
           </button>
-          <button className="btn" onClick={startDemo} disabled={busy}>
-            {busy ? 'מכין הדגמה…' : 'הדגמה עם נתונים סינתטיים'}
-          </button>
-          <button className="btn" onClick={() => go({ name: 'learn' })}>
-            מצב למידה: מה קורה בפנים
-          </button>
+          {!IS_AUDIENCE && (
+            <>
+              <button className="btn" onClick={startDemo} disabled={busy}>
+                {busy ? 'מכין הדגמה…' : 'הדגמה עם נתונים סינתטיים'}
+              </button>
+              <button className="btn" onClick={() => go({ name: 'learn' })}>
+                מצב למידה: מה קורה בפנים
+              </button>
+            </>
+          )}
         </div>
       </section>
 

@@ -15,6 +15,10 @@ import { lifePathNumber, nameNumber } from './numerology';
 import { GEMATRIA, NUMBER_MEANINGS } from '../data/numerology';
 import { DEMO_BACKGROUND, DEMO_OBSERVATIONS, demoAnswers } from '../demo/synthetic';
 import type { Observation, Session } from '../types';
+import { fromMeasure, geometry, measuredObservations, TH, type HandsResult } from './handGeometry';
+import { palmReading } from './palmReading';
+import { personPortrait } from './portrait';
+import { palmLabel } from '../data/palm';
 
 export type Actor = 'קוד' | 'AI' | 'אדם';
 
@@ -422,4 +426,107 @@ export function feedback(ex: Exercise, choice: string): { correct: boolean; text
     default:
       return { correct, text: correct ? 'נכון.' : 'לא נכון.' };
   }
+}
+
+// ---------- סריקת כף היד: תחנה אחר תחנה ----------
+// יד סינתטית: 21 נקודות בתלת־ממד (במטרים), כמו שמודל MediaPipe Hands מחזיר. לא יד של אדם.
+export function syntheticHand(): HandsResult {
+  const P: [number, number, number][] = [
+    [0, 0, 0], // 0 שורש כף היד
+    [-0.03, -0.02, 0], [-0.045, -0.045, 0], [-0.058, -0.065, 0], [-0.068, -0.083, 0], // 1–4 אגודל
+    [-0.04, -0.09, 0], [-0.042, -0.116, 0], [-0.043, -0.142, 0], [-0.044, -0.168, 0], // 5–8 מורה
+    [0, -0.095, 0], [0, -0.125, 0], [0, -0.155, 0], [0, -0.185, 0], // 9–12 אמה
+    [0.019, -0.09, 0], [0.02, -0.117, 0], [0.021, -0.144, 0], [0.022, -0.171, 0], // 13–16 קמיצה
+    [0.035, -0.08, 0], [0.037, -0.1, 0], [0.038, -0.118, 0], [0.039, -0.135, 0], // 17–20 זרת
+  ];
+  const lm = P.map(([x, y, z]) => ({ x, y, z }));
+  return { multiHandLandmarks: [lm], multiHandWorldLandmarks: [lm] };
+}
+
+export function buildPalmWalkthrough(): WalkStep[] {
+  const hand = syntheticHand();
+  const g = geometry(hand)!;
+  const m = fromMeasure(g);
+  const measured = measuredObservations(g);
+  const demoPalm = (DEMO_OBSERVATIONS.palmRight ?? []).filter((o) => !measured.some((x) => x.featureId === o.featureId));
+  const obs: Observation[] = [...measured, ...demoPalm];
+  const trad = obs.flatMap((o) => traditionsFor('palmRight', o.featureId, o.value));
+  const reading = palmReading(obs);
+  const { ipip, riasec } = demoAnswers();
+  const session: Session = {
+    id: 'learn-palm', label: 'דוגמה סינתטית', isDemo: true, createdAt: 0, updatedAt: 0, consent: null,
+    ipip, riasec, observations: { ...DEMO_OBSERVATIONS, palmRight: obs }, background: { ...DEMO_BACKGROUND },
+  };
+  const ok = { width: 1000, height: 1000, brightness: 150, contrast: 50, sharpness: 100, checks: [], overall: 'ok' as const };
+  const report = buildReport(session, (['palmRight', 'handwriting', 'drawingTree', 'drawingPerson'] as const).map((channel) => ({ channel, quality: ok })), 0);
+  const portrait = personPortrait(report);
+  const n = (v: number) => v.toFixed(2);
+  const label = (k: string, v: string) => palmLabel(k, v);
+
+  return [
+    {
+      id: 'p-input', num: 'א', name: 'צילום חי', actor: 'אדם',
+      input: 'המצלמה האחורית של הטלפון, כף יד פתוחה מול העדשה.',
+      action: 'ארבע פעמים בשנייה נלקחת תמונה קטנה (עד 480 פיקסלים) ונבדקת. התמונה המלאה נשמרת רק ברגע הצילום.',
+      output: ['קצב בדיקה: כל 250 מילישניות', 'התמונות נשארות במכשיר'],
+      explain: 'הסטודנט לא צריך ללחוץ בזמן הנכון: המערכת מחכה לרגע שבו היד נראית טוב, ומצלמת לבד.',
+    },
+    {
+      id: 'p-checks', num: 'ב', name: 'בדיקות לפני הצילום', actor: 'קוד',
+      input: 'כל תמונה קטנה מהמצלמה, ונקודות היד מהתחנה הבאה.',
+      action: 'שלוש בדיקות חובה וחמש בדיקות רשות. אחרי 8 שניות מספיקות בדיקות החובה, ואחרי 15 שניות מצלמים בכל מקרה.',
+      output: [
+        'חובה: זוהתה יד · כל הכף והאצבעות בתוך המסגרת · התמונה לא מטושטשת',
+        'רשות: צד כף היד · גודל היד בתמונה · יד שטוחה · יד יציבה · תאורה',
+        'הכול תקין 0.6 שנייה ← צילום',
+        'אחרי 8 שניות: חובה תקינה 0.8 שנייה ← צילום עם הערה עדינה',
+        'אחרי 15 שניות ← צילום בכל מקרה, וכפתור "צילום עכשיו" זמין תמיד',
+      ],
+      explain: 'הבדיקות משפרות את התמונה, אבל אף אחת מהן לא עוצרת את הסטודנט. כך אין תסכול, והתהליך ממשיך.',
+    },
+    {
+      id: 'p-landmarks', num: 'ג', name: 'נקודות היד', actor: 'AI',
+      input: 'התמונה שצולמה.',
+      action: 'מודל MediaPipe Hands (של Google, רץ בדפדפן, בלי שרת) מאתר 21 נקודות על היד, גם בעומק.',
+      output: [
+        '21 נקודות: שורש כף היד, 4 בכל אצבע',
+        `לדוגמה: שורש (${hand.multiHandWorldLandmarks![0][0].x}, ${hand.multiHandWorldLandmarks![0][0].y}) · קצה האמה (0, -0.185)`,
+      ],
+      explain: 'זה מודל ראייה ממוחשבת ולא מודל שפה: הוא לא כותב טקסט ולא מפרש, רק מאתר נקודות.',
+      handWritten: true,
+    },
+    {
+      id: 'p-measure', num: 'ד', name: 'מדידה מהנקודות', actor: 'קוד',
+      input: '21 הנקודות בתלת־ממד.',
+      action: 'חישוב יחסים קבועים: אורך הכף מול רוחבה, אורך האמה מול הכף, המורה מול הקמיצה, וזווית היד מול המצלמה.',
+      output: [
+        `כף: אורך/רוחב = ${n(g.palmRatio)} (סף ${TH.palm}) ← ${label('shape', m.values.shape)}`,
+        `אצבעות: אמה/כף = ${n(g.fingerRatio)} (סף ${TH.fingers}) ← ${label('fingers', m.values.fingers)}`,
+        `מורה/קמיצה = ${n(g.d2d4)} ← ${label('indexRing', m.values.indexRing)}`,
+        `זווית מול המצלמה: ${Math.round(g.tiltDeg)}° ← אמינות ${g.reliability === 'high' ? 'טובה' : 'נמוכה'}`,
+      ],
+      explain: 'מה שאפשר למדוד, נמדד בקוד ולא נשאל את המודל. ערך מדוד גובר על כל תיאור אחר.',
+    },
+    {
+      id: 'p-traditions', num: 'ה', name: 'טבלת המסורת', actor: 'קוד',
+      input: `${obs.length} מאפיינים של כף היד (3 מדודים, השאר מסימון לדוגמה).`,
+      action: 'כל מאפיין נבדק מול טבלה קבועה של הכירומנטיה המערבית הקלאסית.',
+      output: trad.slice(0, 5).map((t) => t.text).concat(trad.length > 5 ? [`ועוד ${trad.length - 5} טענות`] : []),
+      explain: 'הטקסט מגיע מטבלה קבועה, לא ממודל. לכן אותה יד תקבל תמיד אותה קריאה.',
+    },
+    {
+      id: 'p-reading', num: 'ו', name: 'אפיון לפי המסורת', actor: 'קוד',
+      input: 'הטענות מהטבלה.',
+      action: 'צורת הכף והאצבעות קובעות יסוד (אדמה, אוויר, אש, מים). ואז עד שתי תכונות בכל תחום, במשפט אחד.',
+      output: [reading.element ? `${reading.element.name}: ${reading.element.text}` : 'לא נקבע יסוד', ...reading.lines.map((l) => l.text)],
+      explain: 'במקום רשימה ארוכה של כל קו וכל תל, נבחרים המעט שבונים תמונה. זה מה שהופך קריאה למעניינת.',
+    },
+    {
+      id: 'p-portrait', num: 'ז', name: 'דיוקן אישי', actor: 'קוד',
+      input: 'השאלונים, כף היד, הכתב והציורים.',
+      action: 'כל ערוץ נכתב בקול אחד, עם המונח המקצועי בסוגריים, וחוט מקשר במקום שבו השאלון והתוצרים מסכימים.',
+      output: [portrait.headline, ...portrait.parts.filter((x) => x.id === 'palm' || x.id === 'thread').map((x) => `${x.title}: ${x.text}`)],
+      explain: 'זה מה שהקהל רואה בסוף. כל משפט בו אפשר לעקוב אחורה עד התחנה שממנה הגיע.',
+    },
+  ];
 }

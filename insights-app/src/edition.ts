@@ -4,6 +4,9 @@
 export const EDITION: 'course' | 'consumer' = import.meta.env.VITE_EDITION === 'consumer' ? 'consumer' : 'course';
 export const IS_CONSUMER = EDITION === 'consumer';
 
+/** אפליקציית הקהל: אותם מסכים, רק קלט ותוצאה (בלי מצב למידה, בלי הדגמה ובלי שכבות המחקר בדוח). נבנית ב־npm run build:audience. */
+export const IS_AUDIENCE = import.meta.env.VITE_AUDIENCE === '1';
+
 /** תווית קבועה בכותרת של כל מסך. בגרסת הצרכן היא תואמת את המטרה המוצהרת: ניתוח אישיות לא מחייב. */
 export const EDITION_LABEL = IS_CONSUMER ? 'ניתוח אישיות לא מחייב — לא אבחון' : 'מחקר והדגמה — לא אבחון';
 

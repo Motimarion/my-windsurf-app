@@ -12,7 +12,7 @@ import Analyze from './screens/Analyze';
 import ReportView from './screens/ReportView';
 import About from './screens/About';
 import Learn from './screens/Learn';
-import { EDITION_LABEL, FOOTER_NOTE } from './edition';
+import { EDITION_LABEL, FOOTER_NOTE, IS_AUDIENCE } from './edition';
 
 function SessionScreens({ id, toast }: { id: string; toast: (m: string) => void }) {
   const route = useRoute();
@@ -92,9 +92,11 @@ export default function App() {
           </span>
         </button>
         <nav className="row">
-          <button className="btn ghost sm" onClick={() => go({ name: 'learn' })}>
-            מצב למידה
-          </button>
+          {!IS_AUDIENCE && (
+            <button className="btn ghost sm" onClick={() => go({ name: 'learn' })}>
+              מצב למידה
+            </button>
+          )}
           <button className="btn ghost sm" onClick={() => go({ name: 'about' })}>
             על המערכת
           </button>
@@ -104,7 +106,7 @@ export default function App() {
         {route.name === 'home' && <Home toast={toast} />}
         {route.name === 'consent' && <Consent />}
         {route.name === 'about' && <About />}
-        {route.name === 'learn' && <Learn />}
+        {route.name === 'learn' && !IS_AUDIENCE && <Learn />}
         {sessionId && <SessionScreens key={sessionId} id={sessionId} toast={toast} />}
       </main>
       <footer className="footer">{FOOTER_NOTE}</footer>
