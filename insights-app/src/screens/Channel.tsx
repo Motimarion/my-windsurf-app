@@ -13,7 +13,10 @@ import { deleteImage } from '../storage/db';
 import { go } from '../router';
 import AiBridge from '../components/AiBridge';
 import PalmCamera from '../components/PalmCamera';
-import { palmReading, PALM_READING_LABEL } from '../engine/palmReading';
+import { handOf, palmReading, PALM_READING_LABEL } from '../engine/palmReading';
+import PalmReadingView from '../components/PalmReadingView';
+import SectionsReadingView from '../components/SectionsReadingView';
+import { graphologyReading } from '../engine/graphologyReading';
 import { fromMeasure } from '../engine/handGeometry';
 
 interface Props {
@@ -42,7 +45,8 @@ export default function Channel({ session, images, channel, update, reloadImages
   const [sample, setSample] = useState<string | null>(null);
   const [live, setLive] = useState(false);
   const isPalm = def.kind === 'palm';
-  const reading = isPalm ? palmReading(obs) : null;
+  const reading = isPalm ? palmReading(obs, handOf(channel)) : null;
+  const hwReading = channel === 'handwriting' ? graphologyReading(obs, session.background ?? {}, img?.computed?.textLines) : null;
 
   async function onFile(input: HTMLInputElement) {
     const f = input.files?.[0];
@@ -325,22 +329,21 @@ export default function Channel({ session, images, channel, update, reloadImages
 
       {reading && reading.used > 0 && (
         <div className="card">
-          <h3>אפיון לפי המסורת</h3>
+          <h3>קריאה בכף היד</h3>
           <span className="badge warn">{PALM_READING_LABEL}</span>
-          {reading.element && (
-            <p style={{ marginBottom: 4 }}>
-              <strong>{reading.element.name}.</strong> {reading.element.text}.
-            </p>
-          )}
-          {reading.lines.map((l) => (
-            <p key={l.title} style={{ margin: '4px 0' }}>
-              {l.text}
-            </p>
-          ))}
+          <PalmReadingView reading={reading} />
           <p className="tiny muted">
             כך קוראת את כף היד הזו הכירומנטיה המערבית הקלאסית ושיטת ארבעת היסודות. אין מחקר מבוקר שמראה שאפשר לדעת אישיות מכף היד,
-            ותיאור כללי מרגיש אישי כמעט לכל אחד. האפיון לא אומר דבר על בריאות, על העתיד או על התאמה לעבודה.
+            ותיאור כללי מרגיש אישי כמעט לכל אחד. הקריאה לא אומרת דבר על בריאות, על העתיד או על התאמה לעבודה.
           </p>
+        </div>
+      )}
+
+      {hwReading && hwReading.used > 0 && (
+        <div className="card">
+          <h3>חוות דעת גרפולוגית</h3>
+          <span className="badge warn">פרשנות מסורתית, לא מדעית</span>
+          <SectionsReadingView sections={hwReading.sections} />
         </div>
       )}
 

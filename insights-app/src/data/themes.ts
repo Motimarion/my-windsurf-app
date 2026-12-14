@@ -5,6 +5,7 @@
 // הוא לא חלק מהמסורת ולא ממצא מחקרי. טענה שאין לה מקבילה ברורה בשאלון נשארת בנושא "אחר".
 import type { BigFiveTrait, Direction, RiasecType, ThemeId } from '../types';
 import { PALM_READINGS, palmId, palmLabel } from './palm';
+import { HW_EXTRA_TRADITIONS } from './graphology';
 
 export interface ThemeDef {
   id: ThemeId;
@@ -49,6 +50,7 @@ export const TRADITION_THEME: Record<string, { theme: ThemeId; dir: Direction }>
   'hw.baseline=עולה': M('stability', 1), // אופטימיות
   'hw.baseline=יורד': M('stability', -1), // עייפות
   'hw.spacing=מרווח': M('extraversion', -1), // צורך במרחב אישי
+  ...Object.fromEntries(HW_EXTRA_TRADITIONS.map(([f, v, , theme, dir]) => [`${f}=${v}`, M(theme, dir)])),
 
   // מבחן העץ ובית־עץ־אדם
   'tree.roots=מצוירים': M('other', 0), // צורך בביסוס ובקשר לעבר

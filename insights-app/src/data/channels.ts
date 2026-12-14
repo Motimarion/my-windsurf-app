@@ -1,5 +1,6 @@
 import type { BlockReason, ChannelId, Observation, TraditionNote } from '../types';
 import { PALM_FEATURE_DEFS, PALM_READINGS, palmId, palmLabel, palmTraditionText } from './palm';
+import { HW_EXTRA_FEATURES, HW_EXTRA_TRADITIONS } from './graphology';
 
 export interface FeatureDef {
   id: string;
@@ -138,6 +139,7 @@ export const CHANNELS: ChannelDef[] = [
       'כתבו 5–8 שורות בעברית, בכתב רגיל, על דף לבן ללא שורות.',
       'מומלץ להעתיק טקסט ניטרלי (למשל מתכון), בלי שמות ובלי פרטים מזהים — תוכן אישי עלול להשפיע על הפרשנות.',
       'השתמשו בעט כחול או שחור.',
+      'בסוף הטקסט חתמו כרגיל, כמו על מסמך.',
       'צלמו מלמעלה, כל הדף בתוך המסגרת, בלי צל.',
     ],
     features: [
@@ -146,6 +148,7 @@ export const CHANNELS: ChannelDef[] = [
       { id: 'hw.size', label: 'גודל האותיות', options: ['קטן', 'בינוני', 'גדול'] },
       { id: 'hw.spacing', label: 'מרווח בין מילים', options: ['צפוף', 'בינוני', 'מרווח'] },
       { id: 'hw.baseline', label: 'קו הבסיס של השורות', options: ['עולה', 'ישר', 'יורד', 'גלי'] },
+      ...HW_EXTRA_FEATURES,
     ],
   },
   {
@@ -215,6 +218,7 @@ export const TRADITIONS: TraditionNote[] = [
   T('handwriting', 'hw.baseline', 'עולה', GRAPH, 'בגרפולוגיה נטען שקו בסיס עולה מבטא אופטימיות.', 'hw_personality'),
   T('handwriting', 'hw.baseline', 'יורד', GRAPH, 'בגרפולוגיה נטען שקו בסיס יורד מבטא עייפות. (בפועל — זווית הדף והצילום משפיעות מאוד.)', 'hw_personality'),
   T('handwriting', 'hw.spacing', 'מרווח', GRAPH, 'בגרפולוגיה נטען שמרווחים גדולים בין מילים מבטאים צורך במרחב אישי.', 'hw_personality'),
+  ...HW_EXTRA_TRADITIONS.map(([f, v, text]) => T('handwriting', f, v, GRAPH, text, 'hw_personality')),
 
   T('drawingTree', 'tree.roots', 'מצוירים', KOCH, 'במבחן העץ נטען ששורשים מבטאים צורך בביסוס ובקשר לעבר.', 'drawing_signs'),
   T('drawingTree', 'tree.fruit', 'מצוירים', KOCH, 'במבחן העץ נטען שפירות מבטאים הישגיות או תחושת פוריות.', 'drawing_signs'),

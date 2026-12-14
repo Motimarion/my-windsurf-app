@@ -46,14 +46,20 @@ describe('ערוץ כף היד לפי אפליקציית כף היד', () => {
     expect(o.find((x) => x.featureId === 'palm.fate')!.source).toBe('ai');
   });
 
-  it('אפיון קצר לפי המסורת: טיפוס יד ועד שני מאפיינים בכל תחום, בלי בריאות או עבודה', () => {
+  it('קריאה בנוסח המקובל: היד בכללותה, קווים, גבעות ותמונה כללית, בלי בריאות או עבודה', () => {
     const r = palmReading(
-      obs([['shape', 'rect'], ['fingers', 'long'], ['heartEnd', 'index'], ['heartShape', 'curved'], ['venus', 'full'], ['headShape', 'sloping'], ['thumb', 'long'], ['fate', 'clear']]),
+      obs([['shape', 'rect'], ['fingers', 'long'], ['heartEnd', 'index'], ['heartShape', 'curved'], ['venus', 'full'], ['headShape', 'sloping'], ['thumb', 'long'], ['fate', 'clear'], ['sun', 'clear']]),
+      'right',
     );
     expect(r.element!.name).toBe('יד מים');
-    expect(r.lines.length).toBeLessThanOrEqual(4);
-    for (const l of r.lines) expect((l.text.match(/, וגם /g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(r.sections.map((s) => s.title)).toEqual(['היד בכללותה', 'הקווים הראשיים', 'הגבעות', 'סימנים מיוחדים']);
+    expect(r.sections[0].intro).toContain('יד ימין');
+    expect(r.sections[1].items.map((i) => i.label)).toEqual(['קו הראש', 'קו הלב', 'קו הגורל']);
+    expect(r.sections[2].items[0]).toMatchObject({ label: 'גבעת ונוס', where: 'בבסיס האגודל' });
+    for (const s of r.sections) for (const i of s.items) expect((i.text.match(/, וגם /g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(r.summary).toContain('יד מים');
     const t = palmReadingText(r);
+    expect(t).toContain('התמונה הכללית');
     for (const w of ['בריאות', 'מחלה', 'עבודה', 'קריירה', 'דיכאון', 'חרדה']) expect(t).not.toContain(w);
     expect(palmReading([]).used).toBe(0);
   });

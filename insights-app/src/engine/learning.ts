@@ -451,7 +451,7 @@ export function buildPalmWalkthrough(): WalkStep[] {
   const demoPalm = (DEMO_OBSERVATIONS.palmRight ?? []).filter((o) => !measured.some((x) => x.featureId === o.featureId));
   const obs: Observation[] = [...measured, ...demoPalm];
   const trad = obs.flatMap((o) => traditionsFor('palmRight', o.featureId, o.value));
-  const reading = palmReading(obs);
+  const reading = palmReading(obs, 'right');
   const { ipip, riasec } = demoAnswers();
   const session: Session = {
     id: 'learn-palm', label: 'דוגמה סינתטית', isDemo: true, createdAt: 0, updatedAt: 0, consent: null,
@@ -517,9 +517,12 @@ export function buildPalmWalkthrough(): WalkStep[] {
     {
       id: 'p-reading', num: 'ו', name: 'אפיון לפי המסורת', actor: 'קוד',
       input: 'הטענות מהטבלה.',
-      action: 'צורת הכף והאצבעות קובעות יסוד (אדמה, אוויר, אש, מים). ואז עד שתי תכונות בכל תחום, במשפט אחד.',
-      output: [reading.element ? `${reading.element.name}: ${reading.element.text}` : 'לא נקבע יסוד', ...reading.lines.map((l) => l.text)],
-      explain: 'במקום רשימה ארוכה של כל קו וכל תל, נבחרים המעט שבונים תמונה. זה מה שהופך קריאה למעניינת.',
+      action: 'הקריאה נכתבת במבנה המקובל אצל קוראי כף יד: היד בכללותה (צורת הכף והאצבעות קובעות יסוד: אדמה, אוויר, אש או מים), הקווים הראשיים, הגבעות, סימנים מיוחדים, ובסוף תמונה כללית.',
+      output: [
+        ...reading.sections.map((s) => `${s.title}: ${s.items.map((i) => i.label).join(', ')}`),
+        `התמונה הכללית: ${reading.summary || 'לא נקבעה'}`,
+      ],
+      explain: 'זה הסדר שבו קוראי כף יד כותבים קריאה מאז Cheiro (1916): קודם היד כולה, אחר כך כל קו וגבעה, ובסוף משפט שמחבר את הכול.',
     },
     {
       id: 'p-portrait', num: 'ז', name: 'דיוקן אישי', actor: 'קוד',

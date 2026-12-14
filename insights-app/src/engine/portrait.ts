@@ -5,7 +5,8 @@ import type { BigFiveTrait, ChannelId, Report, RiasecType } from '../types';
 import { RIASEC_NAMES } from '../data/questionnaires';
 import { RIASEC_TEXT } from '../data/reportText';
 import { COMM_STYLES } from '../data/communication';
-import { palmReading } from './palmReading';
+import { handOf, palmReading } from './palmReading';
+import { graphologyReading } from './graphologyReading';
 
 type Band = 'low' | 'mid' | 'high';
 
@@ -59,7 +60,6 @@ export function traitFromTradition(text: string): string | null {
 const joinAnd = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} ו${xs[xs.length - 1]}`);
 /** חיבור של צירופים שיש בהם פסיקים או ו׳ משלהם: ", וגם" מונע בלבול. */
 const joinAlso = (xs: string[], pre = '') => xs.map((x) => `${pre}${x}`).join(', וגם ');
-const withL = (xs: string[]) => joinAlso(xs, 'ל');
 
 export interface PortraitPart {
   id: 'self' | 'talk' | 'interests' | 'palm' | 'handwriting' | 'drawings' | 'thread';
@@ -123,16 +123,13 @@ export function personPortrait(report: Report): Portrait {
 
   const palmCh = report.channels.find((c) => c.channel.startsWith('palm') && c.observations.length);
   if (palmCh) {
-    const r = palmReading(palmCh.observations);
-    const bits: string[] = [];
-    if (r.element) bits.push(`זוהי ${r.element.name}: ${r.element.text}.`);
-    const first = r.lines.slice(0, 2).map((l) => l.text);
-    bits.push(...first);
-    if (bits.length) parts.push({ id: 'palm', title: 'מה כף היד מספרת', text: bits.join(' ') });
+    const r = palmReading(palmCh.observations, handOf(palmCh.channel));
+    if (r.summary) parts.push({ id: 'palm', title: 'מה כף היד מספרת', text: r.summary });
   }
 
-  const hw = channelTraits(report, (c) => c === 'handwriting', 2);
-  if (hw.length) parts.push({ id: 'handwriting', title: 'מה הכתב מספר', text: `בקריאה גרפולוגית, צורת הכתב נקשרת ${withL(hw)}.` });
+  const hwCh = report.channels.find((c) => c.channel === 'handwriting' && c.observations.length);
+  const g = hwCh ? graphologyReading(hwCh.observations, report.background, hwCh.computed?.textLines) : null;
+  if (g?.summary) parts.push({ id: 'handwriting', title: 'מה הכתב מספר', text: g.summary });
 
   const dr = channelTraits(report, (c) => c.startsWith('drawing'), 2);
   if (dr.length) parts.push({ id: 'drawings', title: 'מה הציורים מספרים', text: `בפרשנות ההשלכתית של הציורים (מבחן העץ ובית־עץ־אדם), הסימנים מצביעים ${joinAlso(dr, 'על ')}.` });

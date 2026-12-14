@@ -8,7 +8,10 @@ import {
   RIASEC_NAMES,
 } from "../data/questionnaires";
 import { channelById } from "../data/channels";
-import { palmReading } from "../engine/palmReading";
+import { handOf, palmReading } from "../engine/palmReading";
+import PalmReadingView from "../components/PalmReadingView";
+import SectionsReadingView from "../components/SectionsReadingView";
+import { graphologyReading } from "../engine/graphologyReading";
 import PortraitCard from "../components/PortraitCard";
 import CommStyleCard from "../components/CommStyleCard";
 import { BACKGROUND_NOTE, backgroundFor } from "../data/background";
@@ -140,6 +143,35 @@ export default function ReportView({
       <div ref={sheet} className="report-sheet" style={{ margin: "0 auto" }}>
         <ReportHeader report={report} session={session} />
         <PortraitCard report={report} />
+        {/* באפליקציית הקהל: הקריאה בכף היד בנוסח המקובל, מיד אחרי הדיוקן (בגרסת הקורס היא בפרק הממצאים) */}
+        {IS_AUDIENCE &&
+          report.channels
+            .filter((c) => c.channel.startsWith("palm") && c.observations.length)
+            .map((c) => {
+              const r = palmReading(c.observations, handOf(c.channel));
+              if (!r.used) return null;
+              return (
+                <div className="card" key={`palm-${c.channel}`}>
+                  <h3 style={{ marginTop: 0 }}>
+                    קריאה בכף היד: {channelById(c.channel).short}
+                  </h3>
+                  <PalmReadingView reading={r} />
+                </div>
+              );
+            })}
+        {IS_AUDIENCE &&
+          report.channels
+            .filter((c) => c.channel === "handwriting" && c.observations.length)
+            .map((c) => {
+              const g = graphologyReading(c.observations, report.background, c.computed?.textLines);
+              if (!g.used) return null;
+              return (
+                <div className="card" key="hw-reading">
+                  <h3 style={{ marginTop: 0 }}>חוות דעת גרפולוגית</h3>
+                  <SectionsReadingView sections={g.sections} />
+                </div>
+              );
+            })}
         {!IS_AUDIENCE && (
           <>
             <LevelLegend claims={claimsUsed} />
@@ -397,30 +429,29 @@ export default function ReportView({
                           level={claimById(ch.traditions[0].claimId)!.level}
                         />
                       </div>
-                      {def.kind === "palm" ? (
+                      {ch.channel === "handwriting" &&
+                      graphologyReading(ch.observations, report.background, ch.computed?.textLines).used > 0 ? (
+                        <>
+                          <SectionsReadingView
+                            sections={graphologyReading(ch.observations, report.background, ch.computed?.textLines).sections}
+                            small
+                          />
+                          <details className="small">
+                            <summary>כל הטענות המסורתיות ({ch.traditions.length})</summary>
+                            <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+                              {ch.traditions.map((t) => (
+                                <li key={t.id}>{t.text}</li>
+                              ))}
+                            </ul>
+                          </details>
+                        </>
+                      ) : def.kind === "palm" ? (
                         (() => {
-                          // כף היד: אפיון קצר לפי המסורת, והפירוט המלא מקופל.
-                          const r = palmReading(ch.observations);
+                          // כף היד: קריאה בנוסח המקובל, ורשימת הטענות המלאה מקופלת.
+                          const r = palmReading(ch.observations, handOf(ch.channel));
                           return (
                             <>
-                              {r.element && (
-                                <p
-                                  className="small"
-                                  style={{ margin: "4px 0" }}
-                                >
-                                  <strong>{r.element.name}.</strong>{" "}
-                                  {r.element.text}.
-                                </p>
-                              )}
-                              {r.lines.map((l) => (
-                                <p
-                                  className="small"
-                                  key={l.title}
-                                  style={{ margin: "4px 0" }}
-                                >
-                                  {l.text}
-                                </p>
-                              ))}
+                              <PalmReadingView reading={r} small />
                               <details className="small">
                                 <summary>
                                   כל הטענות המסורתיות ({ch.traditions.length})

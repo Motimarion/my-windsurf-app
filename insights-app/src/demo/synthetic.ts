@@ -75,6 +75,10 @@ export const DEMO_OBSERVATIONS: Partial<Record<ChannelId, Observation[]>> = {
     ['hw.size', 'בינוני'],
     ['hw.spacing', 'מרווח'],
     ['hw.baseline', 'ישר'],
+    ['hw.connection', 'מחוברות בחלקן'],
+    ['hw.form', 'מעוגלות'],
+    ['hw.margin', 'רחבים ושמורים'],
+    ['hw.signature', 'דומה לגוף הכתב'],
   ]),
   drawingTree: demoObs([
     ['tree.roots', 'מצוירים'],
