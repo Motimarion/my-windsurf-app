@@ -14,6 +14,12 @@ export interface HwSection {
   bullets?: string[];
   /** קבוצות עם תווית מודגשת: רשימת "תווית: ערך" או תבליטים (דוח הציורים). */
   blocks?: { label: string; items?: { label: string; value: string }[]; bullets?: string[] }[];
+  /** טבלאות (דוחות השאלונים). */
+  tables?: { headers: string[]; rows: string[][] }[];
+  /** פסקאות שמופיעות אחרי הטבלה. */
+  notes?: string[];
+  /** תתי־פרקים עם כותרת משנה ופסקאות (פירוש לפי ממד). */
+  subsections?: { title: string; paragraphs: string[] }[];
 }
 
 export interface GraphologyReading {

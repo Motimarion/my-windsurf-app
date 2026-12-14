@@ -13,6 +13,11 @@ import PalmReadingView from "../components/PalmReadingView";
 import SectionsReadingView from "../components/SectionsReadingView";
 import { graphologyReading } from "../engine/graphologyReading";
 import { drawingReading } from "../engine/drawingReading";
+import {
+  communicationReading,
+  interestsReading,
+  personalityReading,
+} from "../engine/questionnaireReadings";
 import PortraitCard from "../components/PortraitCard";
 import CommStyleCard from "../components/CommStyleCard";
 import { BACKGROUND_NOTE, backgroundFor } from "../data/background";
@@ -32,9 +37,7 @@ import BarnumCheck from "../components/BarnumCheck";
 import Reflection from "../components/Reflection";
 import { IS_AUDIENCE, IS_CONSUMER, PAGE_DISCLAIMER } from "../edition";
 import {
-  InterestText,
   NotAssessedCard,
-  PersonalityText,
   ProcessCard,
   ProductsCard,
   RecommendationsCard,
@@ -185,6 +188,23 @@ export default function ReportView({
               </div>
             );
           })()}
+        {IS_AUDIENCE &&
+          [
+            { key: "bf", title: "דוח אישיות", r: personalityReading(report.bigFive) },
+            { key: "ri", title: "דוח תחומי עניין", r: interestsReading(report.riasec) },
+            {
+              key: "cm",
+              title: "דוח סגנון תקשורת",
+              r: communicationReading(report.communication, session.comm),
+            },
+          ].map((x) =>
+            x.r.used ? (
+              <div className="card" key={x.key}>
+                <h3 style={{ marginTop: 0 }}>{x.title}</h3>
+                <SectionsReadingView sections={x.r.sections} />
+              </div>
+            ) : null,
+          )}
         {!IS_AUDIENCE && (
           <>
             <LevelLegend claims={claimsUsed} />
@@ -236,7 +256,8 @@ export default function ReportView({
                 ״נמוך/בינוני/גבוה״ הם חלוקה תיאורית של הסולם (מתחת ל־2.5 / מעל
                 3.5) — לא נורמות. ארבעה פריטים לתכונה מספקים הערכה גסה בלבד.
               </p>
-              <PersonalityText report={report} />
+              <h4 style={{ marginBottom: 0 }}>דוח אישיות</h4>
+              <SectionsReadingView sections={personalityReading(report.bigFive).sections} />
               <ClaimLine id="bf_instrument" />
               <ClaimLine id="bf_hebrew" />
             </div>
@@ -289,7 +310,8 @@ export default function ReportView({
                   </table>
                 </div>
               </div>
-              <InterestText report={report} />
+              <h4 style={{ marginBottom: 0 }}>דוח תחומי עניין</h4>
+              <SectionsReadingView sections={interestsReading(report.riasec).sections} />
               <ClaimLine id="riasec_model" />
               <ClaimLine id="riasec_items" />
             </div>
@@ -298,6 +320,14 @@ export default function ReportView({
               ממצאים: סגנון תקשורת (תומך, מקדם, מנתח, משימתי)
             </SectionTitle>
             <CommStyleCard result={report.communication} />
+            {report.communication && (
+              <div className="card">
+                <h3 style={{ marginTop: 0 }}>דוח סגנון תקשורת</h3>
+                <SectionsReadingView
+                  sections={communicationReading(report.communication, session.comm).sections}
+                />
+              </div>
+            )}
             {report.communication && (
               <div className="card flat small">
                 <ClaimLine id="comm_model" />

@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import type { ImageRecord, Session } from '../types';
 import { IPIP_SCALE_LABELS, MINI_IPIP, RIASEC_ITEMS, RIASEC_SCALE_LABELS } from '../data/questionnaires';
+
 import { COMM_ITEMS, COMM_SCALE_LABELS } from '../data/communication';
 import type { EvidenceLevel } from '../types';
 import type { Route } from '../router';
-import { progress } from '../engine/scoring';
+import { progress, scoreScales } from '../engine/scoring';
+import { BIG_FIVE_ORDER, RIASEC_ORDER } from '../data/questionnaires';
+import { communicationStyle } from '../engine/communication';
+import { communicationReading, interestsReading, personalityReading } from '../engine/questionnaireReadings';
+import SectionsReadingView from '../components/SectionsReadingView';
 import StepNav from '../components/StepNav';
 import { LevelBadge, Progress, radioKeys, rovingIndex } from '../components/ui';
 import { go } from '../router';
@@ -67,6 +72,16 @@ export default function Quest({ session, images, which, update }: Props) {
   const pages = Math.ceil(items.length / PAGE);
   const p = progress(items, answers);
   const slice = items.slice(page * PAGE, page * PAGE + PAGE);
+
+  // כשהשאלון הושלם: הדוח שלו בנוסח המקובל, מתחת לשאלון
+  const reading =
+    p.done < p.total
+      ? null
+      : which === 'ipip'
+        ? { title: 'דוח אישיות', ...personalityReading(scoreScales(MINI_IPIP, answers, BIG_FIVE_ORDER)) }
+        : which === 'riasec'
+          ? { title: 'דוח תחומי עניין', ...interestsReading(scoreScales(RIASEC_ITEMS, answers, RIASEC_ORDER)) }
+          : { title: 'דוח סגנון תקשורת', ...communicationReading(communicationStyle(answers), answers) };
 
   function answer(id: string, v: number) {
     update((s) => ({ ...s, [which]: { ...(s[which] ?? {}), [id]: v } }));
@@ -137,6 +152,12 @@ export default function Quest({ session, images, which, update }: Props) {
           )}
         </div>
       </div>
+      {reading && reading.used > 0 && (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>{reading.title}</h3>
+          <SectionsReadingView sections={reading.sections} />
+        </div>
+      )}
     </>
   );
 }
