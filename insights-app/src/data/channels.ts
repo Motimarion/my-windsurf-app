@@ -1,6 +1,7 @@
 import type { BlockReason, ChannelId, Observation, TraditionNote } from '../types';
 import { PALM_FEATURE_DEFS, PALM_READINGS, palmId, palmLabel, palmTraditionText } from './palm';
 import { HW_EXTRA_FEATURES, HW_EXTRA_TRADITIONS } from './graphology';
+import { DRAWING_LINE_FEATURE } from './drawingMeanings';
 
 export interface FeatureDef {
   id: string;
@@ -160,6 +161,7 @@ export const CHANNELS: ChannelDef[] = [
     instructions: TREE_INSTRUCTIONS,
     features: [
       ...DRAWING_COMPUTED,
+      DRAWING_LINE_FEATURE,
       { id: 'tree.roots', label: 'שורשים', options: ['מצוירים', 'לא מצוירים'] },
       { id: 'tree.crown', label: 'צורת הצמרת', options: ['מעוגלת / ענן', 'ענפים פתוחים', 'מחודדת', 'אחר'] },
       { id: 'tree.trunk', label: 'עובי הגזע', options: ['דק', 'בינוני', 'עבה'] },
@@ -176,6 +178,7 @@ export const CHANNELS: ChannelDef[] = [
     instructions: PERSON_INSTRUCTIONS,
     features: [
       ...DRAWING_COMPUTED,
+      DRAWING_LINE_FEATURE,
       { id: 'person.completeness', label: 'שלמות הדמות', options: ['דמות מלאה', 'דמות חלקית', 'ראש בלבד'] },
       { id: 'person.style', label: 'סגנון', options: ['מציאותי', 'סכמטי (קווים)', 'מופשט'] },
       { id: 'person.face', label: 'פרטי פנים', options: ['מלאים', 'חלקיים', 'ללא'] },

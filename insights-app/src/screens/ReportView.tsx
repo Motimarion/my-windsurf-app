@@ -12,6 +12,7 @@ import { handOf, palmReading } from "../engine/palmReading";
 import PalmReadingView from "../components/PalmReadingView";
 import SectionsReadingView from "../components/SectionsReadingView";
 import { graphologyReading } from "../engine/graphologyReading";
+import { drawingReading } from "../engine/drawingReading";
 import PortraitCard from "../components/PortraitCard";
 import CommStyleCard from "../components/CommStyleCard";
 import { BACKGROUND_NOTE, backgroundFor } from "../data/background";
@@ -172,6 +173,18 @@ export default function ReportView({
                 </div>
               );
             })}
+        {IS_AUDIENCE &&
+          (() => {
+            const obsOf = (id: string) => report.channels.find((c) => c.channel === id)?.observations;
+            const d = drawingReading({ tree: obsOf("drawingTree"), person: obsOf("drawingPerson") });
+            if (!d.used) return null;
+            return (
+              <div className="card">
+                <h3 style={{ marginTop: 0 }}>דוח הציורים</h3>
+                <SectionsReadingView sections={d.sections} />
+              </div>
+            );
+          })()}
         {!IS_AUDIENCE && (
           <>
             <LevelLegend claims={claimsUsed} />
@@ -429,7 +442,23 @@ export default function ReportView({
                           level={claimById(ch.traditions[0].claimId)!.level}
                         />
                       </div>
-                      {ch.channel === "handwriting" &&
+                      {def.kind === "drawing" &&
+                      drawingReading(ch.channel === "drawingTree" ? { tree: ch.observations } : { person: ch.observations }, false).used > 0 ? (
+                        <>
+                          <SectionsReadingView
+                            sections={drawingReading(ch.channel === "drawingTree" ? { tree: ch.observations } : { person: ch.observations }, false).sections}
+                            small
+                          />
+                          <details className="small">
+                            <summary>כל הטענות המסורתיות ({ch.traditions.length})</summary>
+                            <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+                              {ch.traditions.map((t) => (
+                                <li key={t.id}>{t.text}</li>
+                              ))}
+                            </ul>
+                          </details>
+                        </>
+                      ) : ch.channel === "handwriting" &&
                       graphologyReading(ch.observations, report.background, ch.computed?.textLines).used > 0 ? (
                         <>
                           <SectionsReadingView

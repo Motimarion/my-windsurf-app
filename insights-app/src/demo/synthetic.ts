@@ -86,12 +86,14 @@ export const DEMO_OBSERVATIONS: Partial<Record<ChannelId, Observation[]>> = {
     ['tree.trunk', 'בינוני'],
     ['tree.fruit', 'מצוירים'],
     ['tree.ground', 'מצויר'],
+    ['drawing.line', 'בינוני'],
   ]),
   drawingPerson: demoObs([
     ['person.completeness', 'דמות מלאה'],
     ['person.style', 'סכמטי (קווים)'],
     ['person.face', 'חלקיים'],
     ['person.hands', 'גלויות'],
+    ['drawing.line', 'בינוני'],
   ]),
 };
 

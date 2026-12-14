@@ -18,6 +18,23 @@ export default function SectionsReadingView({ sections, small }: { sections: HwS
               {p}
             </p>
           ))}
+          {(s.blocks ?? []).map((b) => (
+            <div key={b.label}>
+              <p className={cls} style={{ margin: '6px 0 2px' }}>
+                <strong>{b.label}:</strong>
+              </p>
+              <ul className={cls} style={{ margin: '2px 0', paddingInlineStart: 18 }}>
+                {(b.items ?? []).map((i) => (
+                  <li key={i.label}>
+                    <strong>{i.label}:</strong> {i.value}
+                  </li>
+                ))}
+                {(b.bullets ?? []).map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
           {s.bullets && s.bullets.length > 0 && (
             <ul className={cls} style={{ margin: '4px 0', paddingInlineStart: 18 }}>
               {s.bullets.map((b) => (

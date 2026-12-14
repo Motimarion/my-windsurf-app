@@ -7,6 +7,7 @@ import { RIASEC_TEXT } from '../data/reportText';
 import { COMM_STYLES } from '../data/communication';
 import { handOf, palmReading } from './palmReading';
 import { graphologyReading } from './graphologyReading';
+import { drawingReading } from './drawingReading';
 
 type Band = 'low' | 'mid' | 'high';
 
@@ -72,18 +73,6 @@ export interface Portrait {
   parts: PortraitPart[];
 }
 
-function channelTraits(report: Report, pred: (c: ChannelId) => boolean, max: number): string[] {
-  const out: string[] = [];
-  for (const c of report.channels.filter((x) => pred(x.channel))) {
-    for (const t of c.traditions) {
-      const tr = traitFromTradition(t.text);
-      if (tr && !out.includes(tr)) out.push(tr);
-      if (out.length === max) return out;
-    }
-  }
-  return out;
-}
-
 const THEME_SHORT: Record<string, string> = {
   extraversion: 'היחס לאנשים ולחברה',
   warmth: 'החום והקשב לאחרים',
@@ -131,8 +120,9 @@ export function personPortrait(report: Report): Portrait {
   const g = hwCh ? graphologyReading(hwCh.observations, report.background, hwCh.computed?.textLines) : null;
   if (g?.summary) parts.push({ id: 'handwriting', title: 'מה הכתב מספר', text: g.summary });
 
-  const dr = channelTraits(report, (c) => c.startsWith('drawing'), 2);
-  if (dr.length) parts.push({ id: 'drawings', title: 'מה הציורים מספרים', text: `בפרשנות ההשלכתית של הציורים (מבחן העץ ובית־עץ־אדם), הסימנים מצביעים ${joinAlso(dr, 'על ')}.` });
+  const obsOf = (id: ChannelId) => report.channels.find((c) => c.channel === id)?.observations;
+  const dr = drawingReading({ tree: obsOf('drawingTree'), person: obsOf('drawingPerson') });
+  if (dr.summary) parts.push({ id: 'drawings', title: 'מה הציורים מספרים', text: dr.summary });
 
   // החוט המקשר: נושא שבו המסורות והשאלון הולכים באותו כיוון.
   const agreeing = report.synthesis.themes

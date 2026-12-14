@@ -17,6 +17,7 @@ import { handOf, palmReading, PALM_READING_LABEL } from '../engine/palmReading';
 import PalmReadingView from '../components/PalmReadingView';
 import SectionsReadingView from '../components/SectionsReadingView';
 import { graphologyReading } from '../engine/graphologyReading';
+import { drawingReading } from '../engine/drawingReading';
 import { fromMeasure } from '../engine/handGeometry';
 
 interface Props {
@@ -46,6 +47,8 @@ export default function Channel({ session, images, channel, update, reloadImages
   const [live, setLive] = useState(false);
   const isPalm = def.kind === 'palm';
   const reading = isPalm ? palmReading(obs, handOf(channel)) : null;
+  const drReading =
+    channel === 'drawingTree' ? drawingReading({ tree: obs }, false) : channel === 'drawingPerson' ? drawingReading({ person: obs }, false) : null;
   const hwReading = channel === 'handwriting' ? graphologyReading(obs, session.background ?? {}, img?.computed?.textLines) : null;
 
   async function onFile(input: HTMLInputElement) {
@@ -344,6 +347,14 @@ export default function Channel({ session, images, channel, update, reloadImages
           <h3>חוות דעת גרפולוגית</h3>
           <span className="badge warn">פרשנות מסורתית, לא מדעית</span>
           <SectionsReadingView sections={hwReading.sections} />
+        </div>
+      )}
+
+      {drReading && drReading.used > 0 && (
+        <div className="card">
+          <h3>דוח הציור</h3>
+          <span className="badge warn">פרשנות מסורתית, לא מדעית</span>
+          <SectionsReadingView sections={drReading.sections} />
         </div>
       )}
 

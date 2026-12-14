@@ -12,6 +12,8 @@ export interface HwSection {
   details?: { label: string; value: string }[];
   paragraphs?: string[];
   bullets?: string[];
+  /** קבוצות עם תווית מודגשת: רשימת "תווית: ערך" או תבליטים (דוח הציורים). */
+  blocks?: { label: string; items?: { label: string; value: string }[]; bullets?: string[] }[];
 }
 
 export interface GraphologyReading {
