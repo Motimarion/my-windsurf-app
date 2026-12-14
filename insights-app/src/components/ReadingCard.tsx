@@ -15,12 +15,6 @@ export default function ReadingCard({ report }: { report: Report }) {
   const r = useMemo(() => interpretiveReading(report), [report]);
   return (
     <>
-      <div className="notice warn" role="note">
-        <strong className="small">{r.notice.title}</strong>
-        <p className="small" style={{ margin: '6px 0 0' }}>
-          {r.notice.text}
-        </p>
-      </div>
       <div className="card reading">
         <p className="reading-lead">{r.lead}</p>
         {r.paragraphs.map((p) => (

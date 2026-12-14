@@ -366,3 +366,16 @@ th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
 @media (max-width: 560px) { .learn-io { grid-template-columns: 1fr; } }
 .lamma-card { margin: 10px 0 14px; }
 .lamma-card .row > a { flex: none; }
+
+/* דיוקן אישי — כרטיס הפתיחה של הדוח */
+.portrait { background: linear-gradient(160deg, var(--surface) 0%, color-mix(in srgb, var(--accent) 7%, var(--surface)) 100%); border: 1px solid var(--line); border-radius: 18px; padding: 26px 24px; margin: 0 0 22px; }
+.portrait-kicker { margin: 0; font-size: .8rem; letter-spacing: .08em; color: var(--accent); font-weight: 600; }
+.portrait-headline { font-size: 1.35rem; line-height: 1.5; font-weight: 600; margin: 6px 0 18px; max-width: 40ch; }
+.portrait-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.portrait-part { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.portrait-part h3 { font-size: .98rem; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+.portrait-part p { margin: 0; line-height: 1.75; color: var(--ink-2); }
+.portrait-icon { color: var(--accent); font-size: 1.1rem; width: 1.4em; text-align: center; }
+.portrait-thread { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+@media print { .portrait { break-inside: avoid; background: none; } }
+.disclaimer-once { font-size: .88rem; color: var(--muted); border-inline-start: 3px solid var(--accent); padding: 4px 12px; margin: 14px 0 0; max-width: 60ch; }

@@ -4,7 +4,8 @@ import type { ImageRecord, Session } from '../types';
 import { buildReport } from '../engine/report';
 import { BIG_FIVE_DESCRIPTIONS, BIG_FIVE_NAMES, RIASEC_NAMES } from '../data/questionnaires';
 import { channelById } from '../data/channels';
-import { palmReading, PALM_READING_LABEL } from '../engine/palmReading';
+import { palmReading } from '../engine/palmReading';
+import PortraitCard from '../components/PortraitCard';
 import CommStyleCard from '../components/CommStyleCard';
 import { BACKGROUND_NOTE, backgroundFor } from '../data/background';
 import { CLAIMS, claimById, sourceById } from '../data/evidence';
@@ -112,6 +113,7 @@ export default function ReportView({
 
       <div ref={sheet} className="report-sheet" style={{ margin: '0 auto' }}>
         <ReportHeader report={report} session={session} />
+        <PortraitCard report={report} />
         <LevelLegend claims={claimsUsed} />
 
         <SectionTitle num="1">כלים שהועברו</SectionTitle>
@@ -288,9 +290,6 @@ export default function ReportView({
                       const r = palmReading(ch.observations);
                       return (
                         <>
-                          <p className="small" style={{ margin: '0 0 4px' }}>
-                            <span className="badge warn">{PALM_READING_LABEL}</span>
-                          </p>
                           {r.element && (
                             <p className="small" style={{ margin: '4px 0' }}>
                               <strong>{r.element.name}.</strong> {r.element.text}.
