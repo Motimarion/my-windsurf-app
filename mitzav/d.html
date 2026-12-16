@@ -131,14 +131,15 @@ async function apiCall(fn,args){const ctl=new AbortController();const tm=setTime
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'השרת לא ענה');return j.r}
  catch(e){if(e&&e.name==='AbortError')throw new Error('החיבור איטי. נסו שוב.');if(e instanceof TypeError)throw new Error('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.');throw e}
  finally{clearTimeout(tm)}}
-const GAS=true;const KEY="d";const CLASSES=["ד׳1","ד׳2","ד׳3","ד׳4"];
+// שמירה בגיליון נדלקת רק כשבקישור יש save=1
+const GAS=new URLSearchParams(location.search).get('save')==='1';const KEY="d";const CLASSES=["ד׳1","ד׳2","ד׳3","ד׳4"];
 const $=s=>document.querySelector(s);
 const app=$('#app'),track=$('#track'),scoreEl=$('#score');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const wt=w=>Array.isArray(w)?w[0]:w, wy=w=>Array.isArray(w)?w[1]:'';
 GAME.stations.forEach((s,si)=>s.qs.forEach((q,qi)=>q.id='s'+si+'q'+qi));
-let S={mode:GAS?'solo':'teams',names:['קבוצה א','קבוצה ב'],pts:[0,0],turn:0,stations:GAME.stations.map((_,i)=>i),list:[],i:0,answered:false,cur:null,right:0,sid:null,ans:{},meta:{},me:'',cls:'',done:false,st:null};
+let S={mode:'solo',names:['קבוצה א','קבוצה ב'],pts:[0,0],turn:0,stations:GAME.stations.map((_,i)=>i),list:[],i:0,answered:false,cur:null,right:0,sid:null,ans:{},meta:{},me:'',cls:'',done:false,st:null};
 
 function drawTrack(){
   const st=S.list[S.i]&&!S.done?S.list[S.i].st:-1;
