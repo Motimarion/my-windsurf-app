@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסע הסלעים והקרקעות – כיתה ה׳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf3e6,#22140e);--ink:light-dark(#2a1a12,#f7ece0);--card:light-dark(#fff,#33201a);--tint:light-dark(#f4e2c6,#46302a);--line:light-dark(#e2c9a4,#5e4239);--soft:light-dark(#6b5040,#cdb59f);--main:#a3401f;--onmain:#fff;--main2:light-dark(#a3401f,#3cc6bb);--acc:#13a094;--onacc:#fff;--good:#16915a;--badc:#c9302c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+header{background:var(--main);color:var(--onmain);padding:18px 20px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0 0 4px;font-weight:900}
+header p{margin:0;opacity:.9}
+.track{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.st{flex:1 1 140px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;font-weight:500;font-size:15px;display:flex;align-items:center;gap:8px}
+.st i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--onmain);color:var(--main);display:grid;place-items:center;font-weight:900;flex:none}
+.st.on{background:var(--acc);color:var(--onacc)}.st.done{opacity:.55}
+main{padding:20px 16px 40px}
+.card{background:var(--card);border-radius:20px;padding:clamp(18px,3vw,32px);box-shadow:0 2px 0 var(--line)}
+.score{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.team{flex:1 1 160px;background:var(--card);border:3px solid transparent;border-radius:16px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px}
+.team b{font-size:32px;font-weight:900;color:var(--main2)}
+.team.turn{border-color:var(--acc)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:15px;margin-bottom:8px}
+.q{font-size:clamp(22px,3.2vw,32px);font-weight:700;line-height:1.3;margin:6px 0 18px}
+.ctx{background:var(--tint);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:18px}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px}
+button:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+.opt{background:var(--tint);color:var(--ink);font-size:clamp(18px,2.4vw,22px);font-weight:500;padding:16px;text-align:start;border:3px solid transparent}
+.opt:hover:not(:disabled){border-color:var(--main2)}
+.opt.ok{background:var(--good);color:#fff}.opt.bad{background:var(--badc);color:#fff}
+.opt:disabled{cursor:default}
+.go{background:var(--main);color:var(--onmain);font-weight:700;font-size:20px;padding:12px 26px}
+.go.alt{background:var(--acc);color:var(--onacc)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:8px 16px;font-size:16px}
+.fb{margin-top:18px;border-radius:14px;padding:14px 18px;font-size:19px;display:none}
+.fb.show{display:block}.fb.ok{background:color-mix(in srgb,var(--good) 18%,transparent)}.fb.bad{background:color-mix(in srgb,var(--badc) 16%,transparent)}
+.fb strong{display:block;font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.srt{display:grid;gap:10px}
+.sr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--tint);border-radius:14px;padding:10px 12px}
+.sr span{flex:1 1 200px;font-size:20px;font-weight:500}
+.sr button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:6px 14px;font-size:17px}
+.sr button.pick{background:var(--main);color:var(--onmain);border-color:var(--main)}
+.sr.ok{outline:3px solid var(--good)}.sr.bad{outline:3px solid var(--badc)}
+.sr em{font-style:normal;font-size:15px;color:var(--soft);flex-basis:100%}
+.slots{display:grid;gap:8px;margin-bottom:14px;counter-reset:s}
+.slot{min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:19px;display:flex;align-items:center;gap:10px;background:transparent;color:var(--ink);text-align:start;width:100%}
+.slot::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--main);color:var(--onmain);display:grid;place-items:center;font-weight:900;flex:none}
+.slot.full{border-style:solid;background:var(--tint)}
+.slot.ok{border-color:var(--good)}.slot.bad{border-color:var(--badc)}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--acc);color:var(--onacc);font-weight:500;font-size:18px;padding:10px 16px}
+.chip:disabled{opacity:.25}
+.hint{color:var(--soft);font-size:15px;margin:0 0 10px}
+.start h2{font-size:clamp(24px,3vw,32px);margin:0 0 10px}
+.pick2{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.pick2 button{background:var(--tint);color:var(--ink);border:3px solid transparent;padding:10px 18px;font-size:18px;font-weight:500}
+.pick2 button.sel{border-color:var(--main);background:color-mix(in srgb,var(--main) 14%,var(--card))}
+.names{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.names input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 180px}
+.end{text-align:center;background:var(--card);border-radius:20px;padding:20px}
+.end .big{font-size:clamp(40px,8vw,72px);font-weight:900;color:var(--main2);line-height:1.05;margin:10px 0}
+.small{font-size:14px;color:var(--soft);margin-top:14px}
+.hintbox{margin-top:14px;background:color-mix(in srgb,var(--acc) 28%,var(--card));border-radius:14px;padding:12px 16px;font-size:18px}
+.why{margin:6px 0 10px;padding-inline-start:22px}.why li{margin:4px 0}.why-t{margin:10px 0 0;font-weight:700}
+.fb p{margin:8px 0 0}
+.sums{margin-top:18px;background:var(--card);border-radius:20px;padding:clamp(18px,3vw,32px)}
+.sums h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px)}
+.sum h3{margin:16px 0 4px;color:var(--main2);font-size:20px}.sum ul{margin:0;padding-inline-start:22px}.sum li{margin:4px 0}
+.save{font-size:15px;color:var(--soft);margin-inline-start:auto}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>מסע הסלעים והקרקעות</h1>
+<p>משחק הכנה למיצבית במדעים לכיתה ה׳: משאבי טבע, סלעים, קרקע וחקר</p>
+<div class="track" id="track"></div>
+</div></header>
+<main><div class="wrap">
+<div class="score" id="score" hidden></div>
+<div class="card" id="app"></div>
+<p class="small">משחק תרגול לקראת המיצבית במדעים. הנתונים בטבלאות ובגרפים מומצאים לצורך התרגול.</p>
+</div></main>
+<script>
+{
+const GAME=({stations:[
+{name:'משאבי טבע',sum:['משאב טבע הוא חומר או אנרגיה מהטבע שהאדם משתמש בהם: מים, סלעים, עצים, נפט, אור השמש.','משאבים מגיעים מכמה מקורות: מהים (מלח), מבעלי חיים (צמר), מצמחים (כותנה, עץ ונייר), מהאדמה (פחם, נפט, מתכות).','משאב מתחדש נוצר כל הזמן מחדש (שמש, רוח, יער שנוטעים בו). משאב מתכלה נוצר לאט מאוד ועלול להיגמר (נפט, פחם, גז).','שומרים על משאבים בעזרת מיחזור, שימוש חוזר וחיסכון.','בטבלת נתונים: המספר הקטן ביותר של שנים מראה מה ייגמר ראשון.'],qs:[
+{t:'mc',q:'מה הוא משאב טבע?',h:'המילה "טבע" רומזת מאיפה המשאב מגיע.',a:'חומר או אנרגיה מהטבע שהאדם משתמש בהם',w:[['כל דבר שקונים בחנות','בחנות קונים גם מוצרים שהאדם ייצר. משאב טבע הוא מה שלוקחים ישר מהטבע.'],['רק מים ואוויר','מים ואוויר הם משאבי טבע, אבל יש עוד הרבה: סלעים, עצים, נפט, אור השמש.'],['חומר שהאדם המציא במפעל','מה שנוצר במפעל הוא לא מהטבע. משאב טבע קיים בטבע עוד לפני שהאדם נוגע בו.']],ex:'משאבי טבע הם מה שהאדם לוקח מהטבע ומשתמש בו: מים, סלעים, עצים, נפט, אור השמש ועוד.'},
+{t:'sort',q:'מיינו את משאבי הטבע: מתחדש או מתכלה?',h:'מתחדש חוזר כל הזמן. מתכלה נוצר במשך מיליוני שנים.',cats:['מתחדש','מתכלה'],items:[['אור השמש','מתחדש','השמש מאירה כל יום מחדש.'],['רוח','מתחדש','הרוח נוצרת כל הזמן מחדש.'],['עצים ביער שנוטעים בו עצים חדשים','מתחדש','כשנוטעים עצים במקום אלה שנכרתו, היער גדל מחדש.'],['נפט','מתכלה','נפט נוצר במשך מיליוני שנים, ואנחנו משתמשים בו מהר הרבה יותר.'],['פחם','מתכלה','פחם נוצר לאט מאוד מתחת לאדמה, והכמות שלו מוגבלת.'],['גז טבעי','מתכלה','הגז שמוציאים מהאדמה לא חוזר, ולכן הוא עלול להיגמר.']],ex:'משאב מתחדש נוצר מחדש כל הזמן. נפט, פחם וגז נוצרו במשך מיליוני שנים, ואנחנו משתמשים בהם מהר הרבה יותר, ולכן הם מתכלים.'},
+{t:'mc',q:'איזה משאב מפיקים מהים?',h:'מה נשאר בסיר אחרי שמי ים מתאדים?',a:'מלח',w:[['פחם','פחם חופרים במכרות באדמה, לא מוציאים מהים.'],['צמר','צמר גוזזים מכבשים.'],['כותנה','כותנה מגיעה מצמח הכותנה שגדל בשדה.']],ex:'מאדיים את מי הים, והמלח נשאר. צמר מגיע מכבשים, כותנה מצמח, ופחם חופרים במכרות.'},
+{t:'mc',q:'איזה משאב טבע מגיע מבעלי חיים?',h:'חשבו על סוודר חם בחורף ועל כבשים.',a:'צמר',w:[['נייר','נייר עושים מעצים, כלומר מצמחים.'],['זכוכית','זכוכית עושים מחול שמחממים מאוד.'],['נפט','נפט מוציאים מעומק האדמה.']],ex:'צמר גוזזים מכבשים. נייר עושים מעצים, וזכוכית מחול.'},
+{t:'tf',q:'משאב מתכלה הוא משאב שנוצר מחדש מהר, באותו קצב שבו משתמשים בו.',h:'המילה "מתכלה" באה מ"כָּלָה", כלומר נגמר.',a:false,why:'זה לא נכון. מה שכתוב במשפט מתאר משאב מתחדש. משאב מתכלה נוצר לאט מאוד, ולכן הוא נגמר כשמשתמשים בו.',ex:'לא נכון. משאב מתכלה נוצר לאט מאוד, או בכלל לא, ולכן הוא עלול להיגמר.'},
+{t:'mc',ctx:'נתוני תרגיל: לכמה שנים יספיק המשאב אם נמשיך להשתמש בו באותו קצב? אבץ: 20 שנה · ניקל: 40 שנה · ליתיום: 180 שנה',q:'איזה משאב ייגמר ראשון?',h:'חפשו בטבלה את המספר הקטן ביותר של שנים.',a:'אבץ',w:[['ניקל','ניקל יספיק ל-40 שנה, יותר מהאבץ שיספיק רק ל-20.'],['ליתיום','ליתיום יספיק ל-180 שנה, הכי הרבה מכולם. הוא ייגמר אחרון.'],['כולם ייגמרו באותו זמן','בטבלה יש מספרים שונים לכל משאב, ולכן הם ייגמרו בזמנים שונים.']],ex:'לפי הטבלה, האבץ יספיק רק ל-20 שנה, פחות מכל השאר.'},
+{t:'mc',q:'מה עוזר לשמור על משאבים מתכלים?',h:'איך אפשר להשתמש שוב בחומר שכבר יש לנו?',a:'מיחזור ושימוש חוזר בחומרים',w:[['לזרוק הכול לפח אחד','כשהכול מעורבב בפח אחד, אי אפשר למחזר, והחומרים הולכים לאיבוד.'],['לקנות יותר מוצרים חדשים','כל מוצר חדש דורש עוד חומרים מהטבע.'],['להשאיר אורות דולקים','זה מבזבז חשמל, ובשביל החשמל שורפים יותר דלק.']],ex:'כשממחזרים, משתמשים שוב בחומר שכבר הפקנו, וצריך לקחת פחות מהטבע.'}
+]},
+{name:'סלעים',sum:['בזלת: סלע כהה, כבד וקשה, שנוצר מלבה של הר געש שהתקררה. יש הרבה ברמת הגולן.','גיר: סלע בהיר וקשה למדי, שמגיב בתסיסה לחומצה. אבן ירושלים היא גיר.','קירטון: סלע לבן ורך מאוד שמתפורר בקלות, וגם הוא מגיב לחומצה.','גרניט: סלע קשה עם גבישים גדולים בכמה צבעים שרואים בעין.','מזהים סלעים בבדיקות: שריטה במסמר בודקת קשיות, זכוכית מגדלת מראה גרגרים, וחומץ בודק תגובה לחומצה.','בוחרים סלע לפי השימוש: לדבר שדורכים עליו הרבה צריך סלע קשה.'],qs:[
+{t:'mc',q:'איך נוצר סלע הבזלת?',h:'בזלת היא סלע כהה שיש הרבה ממנו ברמת הגולן, ליד הרי געש כבויים.',a:'מלבה של הר געש שהתקררה',w:[['משכבות של צדפים בים','כך נוצרים סלעי גיר וקירטון, לא בזלת.'],['מחול שנדחס במדבר','כך נוצר אבן חול. בזלת קשורה להרי געש.'],['מקרח שהפך לאבן','קרח לא הופך לאבן. כשהוא מתחמם הוא נמס למים.']],ex:'בזלת היא סלע כהה, כבד וקשה, שנוצר כשלבה מהר געש התקררה והתקשתה. יש הרבה בזלת ברמת הגולן.'},
+{t:'mc',q:'מטפטפים חומץ על סלע ורואים בועות (תסיסה). איזה סלע זה כנראה?',h:'אבן ירושלים היא דוגמה לסלע שמגיב כך.',a:'גיר',w:[['בזלת','בזלת לא מגיבה לחומצה. החומץ פשוט נשאר עליה בלי בועות.'],['גרניט','גרניט לא מגיב לחומצה ולא יוצרות עליו בועות.'],['זכוכית','זכוכית היא לא סלע מהטבע, והיא גם לא מגיבה לחומץ.']],ex:'סלעי גיר וקירטון מגיבים לחומצה ומשחררים בועות. בזלת וגרניט לא מגיבים כך.'},
+{t:'sort',q:'התאימו לכל בדיקה את התכונה שהיא בודקת.',h:'מה מגלים כשמנסים לשרוט? מה רואים כשמגדילים? מה בודקים עם חומץ?',cats:['קשיות','גודל הגרגרים','תגובה לחומצה'],items:[['מגרדים את הסלע במסמר','קשיות','אם המסמר משאיר שריטה, הסלע רך. אם לא, הוא קשה.'],['מסתכלים על הסלע בזכוכית מגדלת','גודל הגרגרים','זכוכית מגדלת מראה את הגרגרים הקטנים שמהם בנוי הסלע.'],['מטפטפים חומץ על הסלע','תגובה לחומצה','חומץ הוא חומצה. אם יש בועות, הסלע מגיב לחומצה.']],ex:'כך מזהים סלעים: שריטה בודקת קשיות, זכוכית מגדלת מראה את הגרגרים, וחומץ בודק אם הסלע מגיב בתסיסה.'},
+{t:'mc',q:'סלע לבן ורך מאוד, שאפשר לכתוב בו על לוח. מה שמו?',h:'שם הסלע דומה לשם של מה שכותבים בו על לוח ישן.',a:'קירטון',w:[['בזלת','בזלת היא כהה וקשה מאוד, ואי אפשר לכתוב בה.'],['גרניט','גרניט קשה מאוד ויש בו גבישים צבעוניים.'],['צור','צור הוא סלע קשה מאוד, שבעבר עשו ממנו כלים חדים.']],ex:'קירטון הוא סלע לבן ורך שמתפורר בקלות. גם הוא מגיב לחומצה.'},
+{t:'mc',q:'בסלע קשה רואים בעין גבישים בכמה צבעים: ורוד, שחור ולבן. איזה סלע זה?',h:'לסלע הזה יש גבישים גדולים, ומשתמשים בו הרבה לשיש במטבח.',a:'גרניט',w:[['קירטון','קירטון לבן ורך, ואין בו גבישים צבעוניים.'],['גיר','לגיר יש צבע בהיר אחיד, ולא רואים בו גבישים בכמה צבעים.'],['חרסית','חרסית היא סוג של קרקע רכה, לא סלע קשה.']],ex:'בגרניט יש גבישים גדולים בצבעים שונים, שרואים גם בלי זכוכית מגדלת.'},
+{t:'mc',q:'בונים מדרגות בפארק שאלפי אנשים ידרכו עליהן. איזה סלע הכי מתאים?',h:'איזו תכונה חשובה לסלע שדורכים עליו כל יום?',a:'בזלת',w:[['קירטון','קירטון רך מאוד ומתפורר. הוא יישחק מהר מהדריכות.'],['גיר רך','גיר רך נשחק עם הזמן. למדרגות צריך סלע קשה יותר.'],['חרסית יבשה','חרסית היא קרקע, לא סלע. היא מתפוררת ונהיית בוץ בגשם.']],ex:'צריך סלע קשה שלא נשחק מהר. בזלת קשה מאוד, וקירטון וגיר רך נשחקים.'},
+{t:'tf',q:'אבן ירושלים, שבונים ממנה בתים בעיר, היא סלע מסוג גיר.',h:'אבן ירושלים בהירה ומגיבה בבועות לחומץ.',a:true,why:'זה כן נכון. אבן ירושלים היא גיר בהיר, ואם מטפטפים עליה חומץ רואים בועות.',ex:'נכון. אבן ירושלים היא סלע גיר בהיר, ולכן היא מגיבה בתסיסה לחומצה.'}
+]},
+{name:'קרקע',sum:['קרקע נוצרת לאט מאוד: הסלע נסדק ומתפורר לגרגרים, ושאריות של צמחים ובעלי חיים מתערבבות בהם.','בקרקע חולית הגרגרים גדולים, ולכן מים עוברים בה מהר והיא מתייבשת מהר.','בחרסית הגרגרים קטנים וצפופים, ולכן היא שומרת הרבה מים. יותר מדי מים בה עלולים להרקיב שורשים.','חמרה היא קרקע אדמדמה שנמצאת באמצע: מעבירה מים לאט יותר מחול ומהר יותר מחרסית.','בקרקע חיים יצורים חיים, וקומפוסט מוסיף לה חומרי מזון לצמחים.'],qs:[
+{t:'order',q:'איך נוצרת קרקע? סדרו את השלבים.',h:'מתחילים מסלע גדול ושלם. מה צריך לקרות לו כדי שיהיו גרגרים?',steps:['סלע שלם','הסלע נסדק בגלל חום, קור, מים ורוח','הסלע מתפורר לגרגרים קטנים','שאריות של צמחים ובעלי חיים מתערבבות בגרגרים, ונוצרת קרקע'],ex:'קרקע נוצרת לאט מאוד: הסלע מתפורר לגרגרים, ושאריות של יצורים חיים מוסיפות לה חומר אורגני.'},
+{t:'mc',q:'באיזו קרקע מים עוברים (מחלחלים) הכי מהר?',h:'איפה יש רווחים גדולים בין הגרגרים?',a:'קרקע חולית',w:[['חרסית','בחרסית הגרגרים קטנים וצפופים, ולכן המים עוברים בה הכי לאט.'],['חמרה','חמרה מעבירה מים, אבל לאט יותר מקרקע חולית.'],['בכולן באותה מהירות','לכל קרקע גודל גרגרים שונה, ולכן המים עוברים בהן במהירות שונה.']],ex:'בקרקע חולית הגרגרים גדולים, ויש ביניהם רווחים גדולים שהמים עוברים בהם מהר.'},
+{t:'mc',q:'איזו קרקע שומרת הכי הרבה מים?',h:'הקרקע שהגרגרים שלה הכי קטנים וצפופים.',a:'חרסית',w:[['קרקע חולית','בחול הרווחים גדולים, והמים בורחים מהר למטה.'],['חצץ','בחצץ יש אבנים קטנות ורווחים גדולים, והמים עוברים מהר.'],['חול ים','חול ים הוא קרקע חולית, והמים עוברים בו מהר.']],ex:'בחרסית הגרגרים קטנים מאוד וצפופים, ולכן המים עוברים לאט ונשארים בה.'},
+{t:'tf',q:'בקרקע חיים יצורים חיים, כמו תולעים, נמלים ופטריות.',h:'מה מוצאים כשחופרים בגינה?',a:true,why:'זה כן נכון. בקרקע חיים הרבה יצורים, גם כאלה שרואים וגם זעירים שלא רואים.',ex:'נכון. הקרקע מלאה בחיים. התולעים מאווררות אותה, ויצורים זעירים מפרקים עלים ושאריות.'},
+{t:'mc',q:'למה גננים מוסיפים קומפוסט לקרקע?',h:'קומפוסט עשוי משאריות של צמחים ומזון שהתפרקו.',a:'הוא מוסיף לקרקע חומרי מזון לצמחים',w:[['הוא מייבש את הקרקע','להפך, קומפוסט עוזר לקרקע לשמור מים.'],['הוא מגרש את כל התולעים','תולעים דווקא אוהבות קומפוסט ועוזרות לפרק אותו.'],['הוא הופך את הקרקע לסלע','קרקע לא הופכת לסלע בגלל קומפוסט. הוא מעשיר אותה.']],ex:'קומפוסט עשוי משאריות צמחים שהתפרקו. הוא מעשיר את הקרקע בחומרי מזון ועוזר לה לשמור מים.'},
+{t:'mc',q:'משקים הרבה מאוד עציץ עם קרקע חרסיתית. מה עלול לקרות?',h:'זכרו: בחרסית מים עוברים לאט מאוד.',a:'המים יעמדו זמן רב, והשורשים עלולים להירקב',w:[['המים יעברו מהר החוצה, והצמח יתייבש','זה מה שקורה בקרקע חולית. בחרסית המים עוברים לאט.'],['הקרקע תהפוך לחול','סוג הקרקע לא משתנה מהשקיה.'],['לא יקרה כלום, חרסית לא סופגת מים','חרסית דווקא סופגת ושומרת הרבה מים.']],ex:'חרסית מעבירה מים לאט. כשיש יותר מדי מים, הם עומדים בעציץ ולשורשים חסר אוויר.'}
+]},
+{name:'חוקרים כמו מדענים',sum:['שאלת חקר בודקת השפעה של דבר אחד על דבר אחר, ואפשר למדוד את התשובה.','המשתנה הבלתי תלוי הוא מה שמשנים בכוונה (כאן: סוג הקרקע).','המשתנה התלוי הוא מה שמודדים (כאן: כמה מים עברו).','כל השאר נשאר קבוע (כמות קרקע, כמות מים, משפך, זמן), כדי שההשוואה תהיה הוגנת.','מסקנה נשענת רק על התוצאות שמדדנו. חוזרים על ניסוי כמה פעמים כדי לוודא שהתוצאה לא יצאה במקרה.'],qs:[
+{t:'mc',ctx:'ניסוי: שמו 100 גרם מכל סוג קרקע במשפכים זהים, ושפכו לכל משפך 200 מ״ל מים. אחרי 10 דקות מדדו כמה מים עברו. קרקע חולית: 160 מ״ל · חמרה: 90 מ״ל · חרסית: 30 מ״ל',q:'מה שינו בניסוי בכוונה (המשתנה הבלתי תלוי)?',h:'מה היה שונה בין המשפכים? כל השאר היה זהה.',a:'את סוג הקרקע',w:[['את כמות המים','לכל משפך שפכו אותה כמות מים, 200 מ״ל. זה נשאר קבוע.'],['את גודל המשפך','המשפכים היו זהים. גודל המשפך לא השתנה.'],['את זמן ההמתנה','בכל המשפכים חיכו אותו זמן, 10 דקות.']],ex:'סוג הקרקע הוא הדבר היחיד ששינו. כל השאר נשאר קבוע כדי שההשוואה תהיה הוגנת.'},
+{t:'mc',ctx:'ניסוי: קרקע חולית: 160 מ״ל · חמרה: 90 מ״ל · חרסית: 30 מ״ל (מתוך 200 מ״ל שנשפכו)',q:'מה מדדו בניסוי (המשתנה התלוי)?',h:'מה רשמו בסוף הניסוי? המספרים שבתוצאות.',a:'כמה מים עברו דרך הקרקע',w:[['כמה קרקע שמו','כמות הקרקע הייתה קבועה, 100 גרם בכל משפך. לא מדדו אותה בסוף.'],['מה הצבע של הקרקע','בתוצאות אין צבעים, יש כמויות מים במ״ל.'],['כמה משפכים היו','מספר המשפכים הוא חלק מבניית הניסוי, לא התוצאה שמודדים.']],ex:'מדדו את כמות המים שעברה. זו התוצאה שתלויה בסוג הקרקע.'},
+{t:'mc',ctx:'ניסוי: קרקע חולית: 160 מ״ל · חמרה: 90 מ״ל · חרסית: 30 מ״ל',q:'בכמה מ״ל עברו יותר מים בקרקע החולית מאשר בחרסית?',h:'"בכמה יותר" פירושו חיסור: הגדול פחות הקטן.',a:'130 מ״ל',w:[['190 מ״ל','190 זה 160 ועוד 30. כאן צריך לחסר, לא לחבר.'],['70 מ״ל','70 זה ההפרש בין קרקע חולית לחמרה (160 פחות 90). השאלה היא על חרסית.'],['100 מ״ל','כנראה טעות בחיסור. בדקו שוב: 160 פחות 30.']],ex:'160 פחות 30 שווה 130.'},
+{t:'mc',ctx:'ניסוי: קרקע חולית: 160 מ״ל · חמרה: 90 מ״ל · חרסית: 30 מ״ל',q:'איזו מסקנה נכונה לפי הניסוי?',h:'מסקנה טובה אומרת רק מה שהמספרים מראים.',a:'דרך קרקע חולית עוברים הכי הרבה מים, ודרך חרסית הכי מעט',w:[['כל הקרקעות מעבירות מים באותה כמות','המספרים שונים מאוד: 160, 90 ו-30. הכמויות לא שוות.'],['חרסית מעבירה הכי הרבה מים','בחרסית עברו רק 30 מ״ל, הכי מעט מכולן.'],['חמרה היא הקרקע הכי טובה לגינה','הניסוי בדק רק מעבר מים, לא מה טוב לגינה. אי אפשר להסיק את זה ממנו.']],ex:'המסקנה צריכה להתבסס רק על התוצאות שמדדנו. הניסוי לא בדק מה טוב לגינה.'},
+{t:'mc',q:'למה כדאי לחזור על ניסוי כמה פעמים?',h:'מה אם בפעם הראשונה משהו השתבש בלי שהרגשנו?',a:'כדי לבדוק שהתוצאות לא יצאו במקרה',w:[['כדי שהניסוי יהיה ארוך יותר','אורך הניסוי לא חשוב. מה שחשוב הוא לסמוך על התוצאות.'],['כדי לקבל תוצאה אחרת בכל פעם','מקווים לקבל תוצאות דומות. תוצאות שונות מאוד מראות שיש בעיה.'],['אין צורך, פעם אחת מספיקה תמיד','בפעם אחת יכולה להיות טעות במדידה, ולא נדע עליה.']],ex:'כשחוזרים על ניסוי ומקבלים תוצאות דומות, אפשר לסמוך יותר על המסקנה.'},
+{t:'mc',q:'איזו מהשאלות היא שאלת חקר שאפשר לבדוק בניסוי?',h:'חפשו שאלה שיש בה "האם... משפיע על...", ואפשר למדוד את התשובה.',a:'האם סוג הקרקע משפיע על מספר הזרעים שנובטים?',w:[['איזו קרקע הכי יפה?','"יפה" זו דעה אישית. אי אפשר למדוד יופי בניסוי.'],['למה אני אוהב קרקע חולית?','זו שאלה על רגשות שלי, לא על משהו שאפשר למדוד.'],['מה שם הקרקע בחצר?','את התשובה מוצאים בבדיקה אחת או בספר. אין כאן השפעה של דבר אחד על דבר אחר.']],ex:'שאלת חקר טובה בודקת השפעה של דבר אחד על דבר אחר, ואפשר למדוד את התשובה.'}
+]}
+]});const API="https://script.google.com/macros/s/AKfycbxWte1Cgr8L_2o-8ZypXazqGX6wJh-RRkWawQSXLXk7ZJDL9nBEg2uvYLF3x-geVryF/exec";
+const google={script:{get run(){const mk=(ok,bad)=>{const o={withSuccessHandler:f=>mk(f,bad),withFailureHandler:f=>mk(ok,f)};
+ for(const fn of ['gameStart','gameSave'])o[fn]=(...args)=>apiCall(fn,args).then(r=>ok&&ok(r),e=>bad&&bad(e));return o};return mk()}}};
+async function apiCall(fn,args){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),credentials:'omit',redirect:'follow',cache:'no-store',signal:ctl.signal});
+  const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'השרת לא ענה');return j.r}
+ catch(e){if(e&&e.name==='AbortError')throw new Error('החיבור איטי. נסו שוב.');if(e instanceof TypeError)throw new Error('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.');throw e}
+ finally{clearTimeout(tm)}}
+const GAS=true;const KEY="h";const CLASSES=["ה׳1","ה׳2","ה׳3","ה׳4"];
+const $=s=>document.querySelector(s);
+const app=$('#app'),track=$('#track'),scoreEl=$('#score');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wt=w=>Array.isArray(w)?w[0]:w, wy=w=>Array.isArray(w)?w[1]:'';
+GAME.stations.forEach((s,si)=>s.qs.forEach((q,qi)=>q.id='s'+si+'q'+qi));
+let S={mode:GAS?'solo':'teams',names:['קבוצה א','קבוצה ב'],pts:[0,0],turn:0,stations:GAME.stations.map((_,i)=>i),list:[],i:0,answered:false,cur:null,right:0,sid:null,ans:{},meta:{},me:'',cls:'',done:false,st:null};
+
+function drawTrack(){
+  const st=S.list[S.i]&&!S.done?S.list[S.i].st:-1;
+  track.innerHTML=GAME.stations.map((s,i)=>`<div class="st ${i===st?'on':''} ${st>=0&&i<st&&S.stations.includes(i)?'done':''}"><i>${i+1}</i>${esc(s.name)}</div>`).join('');
+}
+function drawScore(){
+  if(!S.list.length){scoreEl.hidden=true;return}
+  scoreEl.hidden=false;
+  const n=S.mode==='teams'?2:1;
+  scoreEl.innerHTML=[...Array(n)].map((_,t)=>`<div class="team ${n===2&&S.turn===t&&!S.done?'turn':''}"><span>${esc(n===2?S.names[t]:(S.me||'הניקוד שלי'))}</span><b>${S.pts[t]}</b></div>`).join('');
+}
+function startScreen(){
+  S.list=[];S.done=false;drawTrack();drawScore();
+  const who=GAS?`<div class="names"><input id="me" value="${esc(S.me)}" placeholder="שם פרטי ושם משפחה" aria-label="שם" autocomplete="off"><select id="cls" aria-label="כיתה"><option value="">בחרו כיתה</option>${CLASSES.map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`
+   :`<div class="pick2" id="modes"><button data-m="teams">שתי קבוצות (על הלוח)</button><button data-m="solo">שחקן יחיד</button></div>
+  <div class="names" id="names"><input id="n0" value="${esc(S.names[0])}" aria-label="שם קבוצה ראשונה"><input id="n1" value="${esc(S.names[1])}" aria-label="שם קבוצה שנייה"></div>`;
+  app.innerHTML=`<div class="start pop">
+  <h2>איך משחקים?</h2>
+  <p>עונים על שאלות בתחנות. תשובה נכונה בניסיון הראשון שווה 10 נקודות, ובניסיון השני 5 נקודות. אחרי שתי טעויות מופיע הסבר: מה לא נכון בבחירה, ולמה. רמז עוזר, אבל מוריד 2 נקודות. בסוף יש סיכום של מה שלמדנו.</p>
+  <h2>מי משחק?</h2>${who}
+  <h2>אילו תחנות?</h2>
+  <div class="pick2" id="sts">${GAME.stations.map((s,i)=>`<button data-s="${i}">${i+1}. ${esc(s.name)} (${s.qs.length})</button>`).join('')}</div>
+  <div class="row"><button class="go" id="begin">יוצאים לדרך</button><span class="hint" id="warn"></span></div></div>`;
+  const paint=()=>{
+    app.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('sel',b.dataset.m===S.mode));
+    app.querySelectorAll('#sts button').forEach(b=>b.classList.toggle('sel',S.stations.includes(+b.dataset.s)));
+    if($('#names')&&!GAS)$('#names').hidden=S.mode!=='teams';
+  };
+  paint();
+  if($('#modes'))$('#modes').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;paint()}};
+  $('#sts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.s;S.stations=S.stations.includes(i)?S.stations.filter(x=>x!==i):[...S.stations,i].sort();paint()};
+  $('#begin').onclick=()=>{
+    if(!S.stations.length){$('#warn').textContent='בחרו לפחות תחנה אחת';return}
+    const go=()=>{S.pts=[0,0];S.turn=0;S.i=0;S.right=0;S.ans={};S.meta={};S.done=false;
+      S.list=S.stations.flatMap(st=>GAME.stations[st].qs.map(q=>({...q,st})));show();};
+    if(!GAS){S.names=[$('#n0').value.trim()||'קבוצה א',$('#n1').value.trim()||'קבוצה ב'];go();return}
+    const me=$('#me').value.trim().replace(/\s+/g,' '),cls=$('#cls').value;
+    if(me.length<2){$('#warn').textContent='כתבו שם פרטי ושם משפחה';return}
+    if(!cls){$('#warn').textContent='בחרו כיתה';return}
+    $('#begin').disabled=true;$('#warn').textContent='מתחילים...';
+    google.script.run.withSuccessHandler(sid=>{S.sid=sid;S.me=me;S.cls=cls;go()})
+      .withFailureHandler(e=>{$('#begin').disabled=false;$('#warn').textContent=(e&&e.message)||'לא הצלחנו להתחיל. נסו שוב.'}).gameStart(KEY,me,cls);
+  };
+}
+let saving=false,again=false;
+function save(){
+  if(!GAS||!S.sid)return;
+  if(saving){again=true;return}
+  saving=true;const el=$('#sv');if(el)el.textContent='שומר...';
+  google.script.run.withSuccessHandler(()=>{saving=false;const el=$('#sv');if(el)el.textContent='נשמר ✓';if(again){again=false;save()}})
+    .withFailureHandler(()=>{saving=false;const el=$('#sv');if(el)el.textContent='השמירה לא הצליחה, מנסים שוב...';setTimeout(()=>{again=false;save()},2500)})
+    .gameSave(KEY,S.sid,S.ans,!!S.done,S.meta);
+}
+function say(cls,html){const fb=$('#fb');fb.className='fb show '+cls;fb.innerHTML=html}
+function show(){
+  const q=S.list[S.i];S.cur=q;S.answered=false;S.st={tries:0,hint:false};drawTrack();drawScore();
+  const who=S.mode==='teams'?` · תור: ${esc(S.names[S.turn])}`:'';
+  let body='';
+  if(q.t==='mc'||q.t==='tf'){
+    const ch=q.t==='tf'?['נכון','לא נכון']:shuf([q.a,...q.w.map(wt)]);
+    body=`<div class="ch" id="ch">${ch.map(c=>`<button class="opt" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+  }else if(q.t==='sort'){
+    body=`<p class="hint">בחרו לכל פריט את הקבוצה שלו, ואז לחצו "בדיקה".</p><div class="srt" id="srt">${shuf(q.items).map(it=>`<div class="sr" data-k="${esc(it[1])}" data-y="${esc(it[2]||'')}"><span>${esc(it[0])}</span>${q.cats.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`).join('')}</div>
+    <div class="row"><button class="go" id="check">בדיקה</button></div>`;
+  }else if(q.t==='order'){
+    body=`<p class="hint">לחצו על השלבים לפי הסדר, מהראשון לאחרון. לחיצה על שלב שכבר בחרתם מחזירה אותו.</p>
+    <div class="slots" id="slots">${q.steps.map(()=>`<button class="slot"></button>`).join('')}</div>
+    <div class="pool" id="pool">${shuf(q.steps).map(s=>`<button class="chip" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <div class="row"><button class="go" id="check">בדיקה</button></div>`;
+  }
+  app.innerHTML=`<div class="pop"><div class="meta"><span>תחנה ${q.st+1}: ${esc(GAME.stations[q.st].name)}</span><span>שאלה ${S.i+1} מתוך ${S.list.length}${who}</span></div>
+  ${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}<div class="q">${esc(q.q)}</div>${body}
+  ${q.h?`<div class="row" id="hrow"><button class="ghost" id="hintb">רמז (מוריד 2 נקודות)</button></div><div class="hintbox" id="hintbox" hidden></div>`:''}
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="row" id="nav" hidden><span class="save" id="sv"></span><button class="go alt" id="next">${S.i+1<S.list.length?'לשאלה הבאה':'לתוצאות ולסיכום'}</button></div></div>`;
+  if(q.h)$('#hintb').onclick=()=>{S.st.hint=true;$('#hrow').hidden=true;const hb=$('#hintbox');hb.hidden=false;hb.innerHTML=`<b>רמז:</b> ${esc(q.h)}`};
+  if(q.t==='mc'||q.t==='tf'){
+    const ans=q.t==='tf'?(q.a?'נכון':'לא נכון'):q.a;
+    const whyOf=c=>q.t==='tf'?(q.why||''):wy(q.w.find(w=>wt(w)===c)||'');
+    const picked=[];
+    $('#ch').onclick=e=>{
+      const b=e.target.closest('button');if(!b||S.answered||b.disabled)return;
+      if(b.dataset.c===ans){
+        b.classList.add('ok');app.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+        finish(S.st.tries?5:10,'');return;
+      }
+      S.st.tries++;picked.push(b.dataset.c);b.classList.add('bad');b.disabled=true;
+      if(S.st.tries<2&&q.t!=='tf'){say('bad',`<strong>לא נכון. נסו שוב.</strong>${q.h&&!S.st.hint?'אפשר להיעזר ברמז.':''}`);return}
+      app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.dataset.c===ans)o.classList.add('ok')});
+      const why=picked.map(c=>{const y=whyOf(c);return `<li><b>${esc(c)}</b>${y?': '+esc(y):''}</li>`}).join('');
+      finish(0,`<p class="why-t">למה הבחירה לא נכונה:</p><ul class="why">${why}</ul><p><b>התשובה הנכונה:</b> ${esc(ans)}</p>`,true);
+    };
+  }else if(q.t==='sort'){
+    $('#srt').onclick=e=>{const b=e.target.closest('button');if(!b||S.answered)return;const r=b.parentNode;r.classList.remove('bad');r.querySelectorAll('button').forEach(x=>x.classList.toggle('pick',x===b))};
+    $('#check').onclick=()=>{
+      if(S.answered)return;
+      const rows=[...app.querySelectorAll('.sr')];
+      if(rows.some(r=>!r.querySelector('.pick'))){say('bad','עוד לא בחרתם לכל הפריטים.');return}
+      const bad=rows.filter(r=>r.querySelector('.pick').dataset.c!==r.dataset.k);
+      if(!bad.length){rows.forEach(r=>{r.classList.add('ok');r.querySelectorAll('button').forEach(x=>x.disabled=true)});$('#check').hidden=true;finish(S.st.tries?5:10,'');return}
+      S.st.tries++;
+      if(S.st.tries<2){bad.forEach(r=>r.classList.add('bad'));say('bad',`<strong>${bad.length===1?'פריט אחד לא במקום':bad.length+' פריטים לא במקום'}.</strong>הם מסומנים באדום. שנו אותם ובדקו שוב.${q.h&&!S.st.hint?' אפשר להיעזר ברמז.':''}`);return}
+      rows.forEach(r=>{const ok=!bad.includes(r);r.classList.remove('bad');r.classList.add(ok?'ok':'bad');r.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(!ok)r.insertAdjacentHTML('beforeend',`<em><b>התשובה: ${esc(r.dataset.k)}.</b> ${esc(r.dataset.y)}</em>`)});
+      $('#check').hidden=true;finish(Math.round(5*(rows.length-bad.length)/rows.length),'<p class="why-t">ליד כל פריט שהיה לא במקום כתובה התשובה הנכונה ולמה.</p>',true);
+    };
+  }else if(q.t==='order'){
+    let seq=[];
+    const paint=()=>{
+      app.querySelectorAll('.slot').forEach((s,i)=>{s.textContent=seq[i]||'';s.classList.toggle('full',!!seq[i]);s.classList.remove('ok','bad')});
+      app.querySelectorAll('.chip').forEach(c=>c.disabled=seq.includes(c.dataset.v));
+    };
+    $('#pool').onclick=e=>{const b=e.target.closest('button');if(!b||S.answered||seq.includes(b.dataset.v))return;seq.push(b.dataset.v);paint()};
+    $('#slots').onclick=e=>{const b=e.target.closest('button');if(!b||S.answered)return;const i=[...app.querySelectorAll('.slot')].indexOf(b);if(i<seq.length){seq.splice(i,1);paint()}};
+    $('#check').onclick=()=>{
+      if(S.answered)return;
+      if(seq.length<q.steps.length){say('bad','סדרו את כל השלבים לפני הבדיקה.');return}
+      const good=seq.filter((v,i)=>v===q.steps[i]).length;
+      if(good===q.steps.length){app.querySelectorAll('.slot').forEach(s=>s.classList.add('ok'));$('#check').hidden=true;finish(S.st.tries?5:10,'');return}
+      S.st.tries++;
+      if(S.st.tries<2){say('bad',`<strong>${good} מתוך ${q.steps.length} שלבים במקום הנכון.</strong>חשבו מה קורה קודם ומה גורם למה, וסדרו שוב.${q.h&&!S.st.hint?' אפשר להיעזר ברמז.':''}`);seq=[];paint();return}
+      app.querySelectorAll('.slot').forEach((s,i)=>{const ok=seq[i]===q.steps[i];s.classList.add(ok?'ok':'bad');if(!ok)s.textContent=`${seq[i]}  ←  נכון: ${q.steps[i]}`});
+      $('#check').hidden=true;finish(Math.round(5*good/q.steps.length),`<p class="why-t">הסדר הנכון:</p><ol class="why">${q.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`,true);
+    };
+  }
+}
+function finish(pts,extra,rev){
+  S.answered=true;
+  if(S.st.hint)pts=Math.max(0,pts-2);
+  const t=S.mode==='teams'?S.turn:0;
+  S.pts[t]+=pts;if(!S.st.tries)S.right++;
+  S.ans[S.cur.id]=pts;S.meta[S.cur.id]={h:S.st.hint?1:0,t:S.st.tries+1};
+  const head=rev?(pts>0?`חלק מהתשובה היה נכון: +${pts}`:'לא הפעם, הנה ההסבר'):pts>=10?'מצוין! +10':S.st.tries?`נכון בניסיון השני: +${pts}`:`נכון: +${pts}`;
+  say(rev?'bad':'ok',`<strong>${head}</strong>${extra||''}<p>${esc(S.cur.ex||'')}</p>`);
+  drawScore();
+  $('#nav').hidden=false;$('#next').focus();save();
+  $('#next').onclick=()=>{
+    if(S.mode==='teams')S.turn=1-S.turn;
+    S.i++;
+    if(S.i<S.list.length)show();else end();
+  };
+}
+function end(){
+  S.done=true;drawTrack();drawScore();save();
+  let title,line;
+  if(S.mode==='teams'){
+    const [a,b]=S.pts;
+    title=a===b?'תיקו!':`${a>b?S.names[0]:S.names[1]} ניצחה!`;
+    line=`${S.names[0]}: ${a} נקודות · ${S.names[1]}: ${b} נקודות`;
+  }else{
+    const max=S.list.length*10;
+    title=`${S.pts[0]} מתוך ${max}`;
+    line=S.pts[0]>=max*.85?'מצוין! אתם מוכנים למיצבית.':S.pts[0]>=max*.6?'יפה מאוד! כדאי לחזור על השאלות שטעיתם בהן.':'כדאי לקרוא את הסיכום ולשחק שוב.';
+  }
+  const sum=S.stations.map(i=>GAME.stations[i]).filter(s=>s.sum).map(s=>`<div class="sum"><h3>${esc(s.name)}</h3><ul>${s.sum.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  app.innerHTML=`<div class="end pop"><p>סיימנו את המסע</p><div class="big">${esc(title)}</div><p>${esc(line)}</p><p>${S.right===1?'שאלה אחת נענתה':S.right+' שאלות נענו'} נכון כבר בניסיון הראשון, מתוך ${S.list.length}.${GAS?' התוצאה נשמרה אצל המורה. <span id="sv"></span>':''}</p></div>
+  <div class="sums"><h2>מה למדנו: סיכום</h2>${sum}</div>
+  <div class="row" style="justify-content:center"><button class="go" id="again">משחק חדש</button></div>`;
+  $('#again').onclick=()=>{S.sid=null;S.ans={};S.meta={};startScreen()};
+}
+drawTrack();startScreen();
+}
+</script>
+</body>
+</html>
