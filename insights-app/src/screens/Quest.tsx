@@ -13,6 +13,7 @@ import SectionsReadingView from '../components/SectionsReadingView';
 import StepNav from '../components/StepNav';
 import { LevelBadge, Progress, radioKeys, rovingIndex } from '../components/ui';
 import { go } from '../router';
+import { IS_AUDIENCE } from '../edition';
 
 const PAGE = 10;
 
@@ -89,14 +90,18 @@ export default function Quest({ session, images, which, update }: Props) {
 
   return (
     <>
-      <StepNav session={session} images={images} active={which} />
+      {!IS_AUDIENCE && <StepNav session={session} images={images} active={which} />}
       <div className="card">
         <h1>{cfg.title}</h1>
-        <p className="muted small">{cfg.intro}</p>
-        <div className="row small" style={{ marginBottom: 6 }}>
-          <LevelBadge level={cfg.level} />
-          <span className="muted">{cfg.note}</span>
-        </div>
+        {!IS_AUDIENCE && (
+          <>
+            <p className="muted small">{cfg.intro}</p>
+            <div className="row small" style={{ marginBottom: 6 }}>
+              <LevelBadge level={cfg.level} />
+              <span className="muted">{cfg.note}</span>
+            </div>
+          </>
+        )}
         <div className="row spread small" style={{ margin: '12px 0 6px' }}>
           <span>
             {p.done} מתוך {p.total} נענו
@@ -144,15 +149,21 @@ export default function Quest({ session, images, which, update }: Props) {
             <button
               className="btn primary"
               onClick={() =>
-                go((cfg.next ? { name: 'quest', id: session.id, which: cfg.next } : { name: 'analyze', id: session.id }) as Route)
+                go(
+                  (IS_AUDIENCE
+                    ? { name: 'hub', id: session.id }
+                    : cfg.next
+                      ? { name: 'quest', id: session.id, which: cfg.next }
+                      : { name: 'analyze', id: session.id }) as Route,
+                )
               }
             >
-              {cfg.nextText}
+              {IS_AUDIENCE ? 'סיום ←' : cfg.nextText}
             </button>
           )}
         </div>
       </div>
-      {reading && reading.used > 0 && (
+      {!IS_AUDIENCE && reading && reading.used > 0 && (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>{reading.title}</h3>
           <SectionsReadingView sections={reading.sections} />

@@ -26,6 +26,7 @@ import { CLAIMS, claimById, sourceById } from "../data/evidence";
 import { RiasecRadar, ScoreBars } from "../components/charts";
 import {
   ConfirmDelete,
+  fmtDate,
   LevelBadge,
   SectionTitle,
   StatusBadge,
@@ -124,7 +125,7 @@ export default function ReportView({
 
   return (
     <>
-      <StepNav session={session} images={images} active="report" />
+      {!IS_AUDIENCE && <StepNav session={session} images={images} active="report" />}
       <div className="row no-print" style={{ marginBottom: 12 }}>
         <button className="btn primary" onClick={pdf} disabled={busy}>
           {busy ? "מפיק PDF…" : "הורדת PDF"}
@@ -146,7 +147,14 @@ export default function ReportView({
       <style>{`@media print { @page { @bottom-center { content: ${JSON.stringify(PAGE_DISCLAIMER)}; font-family: Heebo, Arial, sans-serif; font-size: 8pt; color: #666; } } }`}</style>
 
       <div ref={sheet} className="report-sheet" style={{ margin: "0 auto" }}>
-        <ReportHeader report={report} session={session} />
+        {IS_AUDIENCE ? (
+          <div className="card">
+            <h1 style={{ margin: 0 }}>הדוח שלך</h1>
+            <p className="tiny muted" style={{ margin: '4px 0 0' }}>{fmtDate(report.generatedAt)}</p>
+          </div>
+        ) : (
+          <ReportHeader report={report} session={session} />
+        )}
         <PortraitCard report={report} />
         {/* באפליקציית הקהל: הקריאה בכף היד בנוסח המקובל, מיד אחרי הדיוקן (בגרסת הקורס היא בפרק הממצאים) */}
         {IS_AUDIENCE &&

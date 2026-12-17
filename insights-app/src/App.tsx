@@ -13,6 +13,7 @@ import ReportView from './screens/ReportView';
 import About from './screens/About';
 import Learn from './screens/Learn';
 import { EDITION_LABEL, FOOTER_NOTE, IS_AUDIENCE } from './edition';
+import StudentApp from './audience/StudentApp';
 
 function SessionScreens({ id, toast }: { id: string; toast: (m: string) => void }) {
   const route = useRoute();
@@ -43,7 +44,12 @@ function SessionScreens({ id, toast }: { id: string; toast: (m: string) => void 
   }
 }
 
+/** גרסת הסטודנטים: רק קלט ותוצאה (src/audience). שאר הגרסאות: האפליקציה המלאה. */
 export default function App() {
+  return IS_AUDIENCE ? <StudentApp /> : <FullApp />;
+}
+
+function FullApp() {
   const route = useRoute();
   const [msg, setMsg] = useState<string | null>(null);
   const toast = useCallback((m: string) => setMsg(m), []);
