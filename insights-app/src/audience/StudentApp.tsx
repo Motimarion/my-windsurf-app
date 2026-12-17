@@ -113,7 +113,7 @@ function ImageInput({
       </div>
       <div className="input-main">
         <div className="row spread">
-          <strong>{def.short}</strong>
+          <strong>{def.kind === 'palm' ? def.short : def.title.replace('דוגמת ', '').replace(' בעברית', '')}</strong>
           {busy ? <span className="badge">רגע…</span> : img ? <span className="badge ok">✓</span> : null}
         </div>
         <div className="chips" style={{ marginTop: 6 }}>
