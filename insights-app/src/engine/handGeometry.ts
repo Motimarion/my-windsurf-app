@@ -91,8 +91,19 @@ interface HandsInstance {
 let loader: Promise<HandsInstance> | null = null;
 
 /** טוען את MediaPipe Hands פעם אחת, מהאתר עצמו. התמונות לא נשלחות לשום מקום. */
+/** בלי WebGL ה־MediaPipe מקפיץ חלון alert באנגלית; עדיף לוותר על המדידה בשקט. */
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 export function loadHands(): Promise<HandsInstance> {
   if (loader) return loader;
+  if (!hasWebGL()) return Promise.reject(new Error('no-webgl'));
   loader = new Promise<HandsInstance>((resolve, reject) => {
     const w = window as unknown as { Hands?: new (o: { locateFile: (f: string) => string }) => HandsInstance };
     const make = () => {
