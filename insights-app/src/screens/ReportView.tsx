@@ -139,9 +139,7 @@ export default function ReportView({
       </div>
 
       {/* ניסוי בארנום: מחוץ לגיליון הדוח, ולכן לא נכנס ל־PDF (ו־no-print מסתיר אותו בהדפסה) */}
-      {!IS_AUDIENCE && (
-        <BarnumCheck session={session} report={report} update={update} />
-      )}
+      <BarnumCheck session={session} report={report} update={update} />
 
       {/* בהדפסה: שורת ההבהרה בתחתית כל עמוד (תיבות שוליים של @page; דפדפן שלא תומך פשוט מתעלם) */}
       <style>{`@media print { @page { @bottom-center { content: ${JSON.stringify(PAGE_DISCLAIMER)}; font-family: Heebo, Arial, sans-serif; font-size: 8pt; color: #666; } } }`}</style>

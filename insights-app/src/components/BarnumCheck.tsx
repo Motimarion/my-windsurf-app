@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react';
 import type { Report, Session } from '../types';
-import { barnumReadings, barnumVerdict, ownShownFirst, traitOf } from '../engine/barnum';
+import { balancedReadings, barnumReadings, barnumVerdict, ownShownFirst, traitOf } from '../engine/barnum';
+import { IS_AUDIENCE } from '../edition';
 import { radioKeys, rovingIndex } from './ui';
 
 type Who = 'own' | 'other';
@@ -27,7 +28,8 @@ export default function BarnumCheck({
   report: Report;
   update: (fn: (s: Session) => Session) => void;
 }) {
-  const pair = useMemo(() => barnumReadings(report), [report]);
+  // באפליקציית הסטודנטים: חלק שווה לכתב, לעץ ולדמות. בגרסת הקורס: כל המסורות, כולל כף היד.
+  const pair = useMemo(() => (IS_AUDIENCE ? balancedReadings(report) : barnumReadings(report)), [report]);
   const uid = useId();
   const ratings = session.barnum ?? {};
 
@@ -36,8 +38,9 @@ export default function BarnumCheck({
       <div className="card no-print barnum">
         <h2 style={{ marginTop: 0 }}>ניסוי קצר: עד כמה זה מתאר אותך?</h2>
         <p className="small muted" style={{ marginBottom: 0 }}>
-          אין מספיק תצפיות מסורתיות לניסוי. כדי להריץ אותו צריך לסמן לפחות שני מאפיינים בערוצי התמונה (כף יד, כתב יד או
-          ציורים).
+          אין מספיק תצפיות מסורתיות לניסוי. {IS_AUDIENCE
+            ? 'כדי להריץ אותו צריך להעלות כתב יד או ציור, בתמונה חדה.'
+            : 'כדי להריץ אותו צריך לסמן לפחות שני מאפיינים בערוצי התמונה (כף יד, כתב יד או ציורים).'}
         </p>
       </div>
     );
@@ -51,7 +54,7 @@ export default function BarnumCheck({
     <div className="card no-print barnum">
       <h2 style={{ marginTop: 0 }}>ניסוי קצר: עד כמה זה מתאר אותך?</h2>
       <p className="small muted">
-        כדאי לעשות את זה לפני שקוראים את הדוח. לפניך שתי קריאות לפי המסורות של כף היד, הכתב והציורים. אחת נבנתה מהתוצרים
+        כדאי לעשות את זה לפני שקוראים את הדוח. לפניך שתי קריאות לפי {IS_AUDIENCE ? 'המסורות של הכתב והציורים' : 'המסורות של כף היד, הכתב והציורים'}. אחת נבנתה מהתוצרים
         שלך, והשנייה מתוצרים שונים. אחרי שתדרג/י את שתיהן יתגלה איזו מהן שלך.
       </p>
       <div className="grid grid-2">
@@ -96,7 +99,7 @@ export default function BarnumCheck({
         <div className="notice info" style={{ marginTop: 14 }} role="status">
           <p className="small" style={{ marginTop: 0 }}>
             <strong>קריאה {label('own')} נבנתה מהתוצרים שלך.</strong> קריאה {label('other')} נבנתה מתוצרים שונים: זה מה
-            שהמסורות היו אומרות אילו כף היד, הכתב או הציורים נראו אחרת.
+            שהמסורות היו אומרות אילו {IS_AUDIENCE ? 'הכתב או הציורים' : 'כף היד, הכתב או הציורים'} נראו אחרת.
           </p>
           <p className="small">
             נתת {ratings.own} לקריאה שלך ו־{ratings.other} לקריאה החלופית. {VERDICT_TEXT[barnumVerdict(ratings.own!, ratings.other!)]}
